@@ -3,6 +3,8 @@
 
 use actix_web::{HttpResponse, Responder};
 
+pub mod auth_handler;
+
 pub async fn health_check() -> impl Responder {
     HttpResponse::Ok().json(serde_json::json!({
         "status": "healthy",
@@ -11,7 +13,4 @@ pub async fn health_check() -> impl Responder {
     }))
 }
 
-// Placeholder handlers to be implemented in Day 2-5
-// pub mod auth;
-// pub mod products;
-// pub mod upload;
+pub use auth_handler::{register, login, me};

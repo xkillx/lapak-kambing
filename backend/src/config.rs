@@ -1,6 +1,7 @@
 // Configuration module
 // Database connection, JWT settings, etc.
 
+#[derive(Clone)]
 pub struct AppConfig {
     pub database_url: String,
     pub jwt_secret: String,

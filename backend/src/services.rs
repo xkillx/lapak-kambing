@@ -1,4 +1,6 @@
 // Business logic services
 // Auth service, product service, etc.
 
-// Services to be implemented in Day 2-5
+pub mod auth_service;
+
+pub use auth_service::{AuthService, Claims, RegisterRequest, LoginRequest};
