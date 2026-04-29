@@ -33,6 +33,17 @@ pub struct UpdateProductRequest {
     pub available: Option<bool>,
 }
 
+#[derive(Debug)]
+pub struct ProductFilters {
+    pub animal_type: Option<String>,
+    pub min_price: Option<f64>,
+    pub max_price: Option<f64>,
+    pub location: Option<String>,
+    pub search: Option<String>,
+    pub limit: i64,
+    pub offset: i64,
+}
+
 fn row_to_product(row: &sqlx::postgres::PgRow) -> Result<Product, sqlx::Error> {
     Ok(Product {
         id: row.try_get("id")?,
@@ -300,5 +311,96 @@ impl ProductService {
             products.push(row_to_product(&row)?);
         }
         Ok(products)
+    }
+
+    pub async fn get_products_with_filters(
+        pool: &PgPool,
+        filters: ProductFilters,
+    ) -> Result<Vec<(Product, Option<String>)>, sqlx::Error> {
+        let mut query = String::from(
+            r#"
+            SELECT
+                p.id, p.seller_id, p.type as animal_type, p.name, p.price,
+                p.weight_kg, p.age_years, p.gender, p.vaccine_status,
+                p.description, p.location, p.image_url, p.available,
+                p.created_at, p.updated_at,
+                u.name as seller_name
+            FROM products p
+            LEFT JOIN users u ON p.seller_id = u.id
+            WHERE p.available = TRUE
+            "#
+        );
+
+        let mut param_index = 1;
+        let mut params: Vec<String> = Vec::new();
+
+        if let Some(ref animal_type) = filters.animal_type {
+            query.push_str(&format!(" AND p.type = ${}", param_index));
+            params.push(animal_type.clone());
+            param_index += 1;
+        }
+
+        if let Some(min_price) = filters.min_price {
+            query.push_str(&format!(" AND p.price >= ${}", param_index));
+            params.push(min_price.to_string());
+            param_index += 1;
+        }
+
+        if let Some(max_price) = filters.max_price {
+            query.push_str(&format!(" AND p.price <= ${}", param_index));
+            params.push(max_price.to_string());
+            param_index += 1;
+        }
+
+        if let Some(ref location) = filters.location {
+            query.push_str(&format!(" AND p.location ILIKE ${}", param_index));
+            params.push(format!("%{}%", location));
+            param_index += 1;
+        }
+
+        if let Some(ref search) = filters.search {
+            query.push_str(&format!(" AND (p.name ILIKE ${} OR p.description ILIKE ${})", param_index, param_index + 1));
+            params.push(format!("%{}%", search));
+            params.push(format!("%{}%", search));
+            param_index += 2;
+        }
+
+        query.push_str(" ORDER BY p.created_at DESC");
+        query.push_str(&format!(" LIMIT ${} OFFSET ${}", param_index, param_index + 1));
+
+        let mut query_builder = sqlx::query(&query);
+
+        for param in params {
+            query_builder = query_builder.bind(param);
+        }
+
+        query_builder = query_builder.bind(filters.limit);
+        query_builder = query_builder.bind(filters.offset);
+
+        let rows = query_builder.fetch_all(pool).await?;
+
+        let mut results = Vec::new();
+        for row in rows {
+            let product = Product {
+                id: row.try_get("id")?,
+                seller_id: row.try_get("seller_id")?,
+                animal_type: row.try_get("animal_type")?,
+                name: row.try_get("name")?,
+                price: row.try_get("price")?,
+                weight_kg: row.try_get("weight_kg")?,
+                age_years: row.try_get("age_years")?,
+                gender: row.try_get("gender")?,
+                vaccine_status: row.try_get("vaccine_status")?,
+                description: row.try_get("description")?,
+                location: row.try_get("location")?,
+                image_url: row.try_get("image_url")?,
+                available: row.try_get("available")?,
+                created_at: row.try_get("created_at")?,
+                updated_at: row.try_get("updated_at")?,
+            };
+            let seller_name: Option<String> = row.try_get("seller_name")?;
+            results.push((product, seller_name));
+        }
+        Ok(results)
     }
 }

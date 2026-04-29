@@ -65,6 +65,33 @@ export interface ApiResponse<T> {
   data?: T;
 }
 
+export interface ProductList {
+  id: string;
+  animal_type: string;
+  name: string;
+  price: number;
+  location: string;
+  image_url?: string;
+  seller_name?: string;
+  created_at: string;
+}
+
+export interface ProductFilters {
+  type?: string;
+  min_price?: number;
+  max_price?: number;
+  location?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface FilterOptions {
+  types: string[];
+  genders: string[];
+  locations: string[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -97,5 +124,23 @@ export class ProductService {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<UploadResponse>(`${API_URL}/upload`, formData);
+  }
+
+  getProducts(filters?: ProductFilters): Observable<ProductList[]> {
+    let params: { [key: string]: string } = {};
+    if (filters) {
+      if (filters.type) params['type'] = filters.type;
+      if (filters.min_price !== undefined) params['min_price'] = filters.min_price.toString();
+      if (filters.max_price !== undefined) params['max_price'] = filters.max_price.toString();
+      if (filters.location) params['location'] = filters.location;
+      if (filters.search) params['search'] = filters.search;
+      if (filters.limit !== undefined) params['limit'] = filters.limit.toString();
+      if (filters.offset !== undefined) params['offset'] = filters.offset.toString();
+    }
+    return this.http.get<ProductList[]>(`${API_URL}/products`, { params });
+  }
+
+  getFilterOptions(): Observable<FilterOptions> {
+    return this.http.get<FilterOptions>(`${API_URL}/options`);
   }
 }

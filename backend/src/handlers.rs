@@ -15,4 +15,4 @@ pub async fn health_check() -> impl Responder {
 }
 
 pub use auth_handler::{register, login, me};
-pub use product_handler::{create_product, get_product, update_product, delete_product, get_seller_products, upload_file};
+pub use product_handler::{create_product, get_product, get_products, update_product, delete_product, get_seller_products, upload_file, get_filter_options};

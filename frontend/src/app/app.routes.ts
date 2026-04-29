@@ -5,9 +5,11 @@ import { RegisterComponent } from './features/auth/register/register.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CreateListingComponent } from './features/seller/create-listing/create-listing.component';
 import { MyListingsComponent } from './features/seller/my-listings/my-listings.component';
+import { MarketplaceComponent } from './features/marketplace/marketplace/marketplace.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  { path: '', redirectTo: '/marketplace', pathMatch: 'full' },
+  { path: 'marketplace', component: MarketplaceComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
@@ -21,5 +23,5 @@ export const routes: Routes = [
     component: CreateListingComponent,
     canActivate: [sellerGuard]
   },
-  { path: '**', redirectTo: '/login' }
+  { path: '**', redirectTo: '/marketplace' }
 ];

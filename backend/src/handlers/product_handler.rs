@@ -7,7 +7,7 @@ use uuid::Uuid;
 use std::io::Write;
 use std::path::Path;
 
-use crate::services::product_service::{ProductService, CreateProductRequest, UpdateProductRequest};
+use crate::services::product_service::{ProductService, CreateProductRequest, UpdateProductRequest, ProductFilters};
 use crate::middleware::AuthenticatedUser;
 use crate::models::Product;
 
@@ -64,6 +64,25 @@ pub struct ProductDetailResponse {
     #[serde(flatten)]
     pub product: ProductResponse,
     pub seller_name: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ProductListResponse {
+    pub id: Uuid,
+    pub animal_type: String,
+    pub name: String,
+    pub price: f64,
+    pub location: String,
+    pub image_url: Option<String>,
+    pub seller_name: Option<String>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct FilterOptionsResponse {
+    pub types: Vec<&'static str>,
+    pub genders: Vec<&'static str>,
+    pub locations: Vec<&'static str>,
 }
 
 #[derive(Debug, Serialize)]
@@ -385,4 +404,74 @@ pub async fn upload_file(
         message: "No file found".to_string(),
         errors: None,
     })
+}
+
+pub async fn get_products(
+    pool: web::Data<sqlx::PgPool>,
+    query: web::Query<ProductsQuery>,
+) -> impl Responder {
+    let filters = ProductFilters {
+        animal_type: query.r#type.clone(),
+        min_price: query.min_price,
+        max_price: query.max_price,
+        location: query.location.clone(),
+        search: query.search.clone(),
+        limit: query.limit.unwrap_or(12),
+        offset: query.offset.unwrap_or(0),
+    };
+
+    match ProductService::get_products_with_filters(&pool, filters).await {
+        Ok(products) => {
+            let response: Vec<ProductListResponse> = products
+                .into_iter()
+                .map(|(product, seller_name)| ProductListResponse {
+                    id: product.id,
+                    animal_type: product.animal_type,
+                    name: product.name,
+                    price: product.price,
+                    location: product.location,
+                    image_url: product.image_url,
+                    seller_name,
+                    created_at: product.created_at,
+                })
+                .collect();
+            HttpResponse::Ok().json(response)
+        }
+        Err(e) => HttpResponse::InternalServerError().json(ErrorResponse {
+            success: false,
+            message: format!("Failed to fetch products: {}", e),
+            errors: None,
+        }),
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProductsQuery {
+    pub r#type: Option<String>,
+    pub min_price: Option<f64>,
+    pub max_price: Option<f64>,
+    pub location: Option<String>,
+    pub search: Option<String>,
+    pub limit: Option<i64>,
+    pub offset: Option<i64>,
+}
+
+pub async fn get_filter_options() -> impl Responder {
+    let response = FilterOptionsResponse {
+        types: vec!["kambing", "sapi", "domba"],
+        genders: vec!["jantan", "betina"],
+        locations: vec![
+            "Jabodetabek",
+            "Bandung",
+            "Surabaya",
+            "Semarang",
+            "Yogyakarta",
+            "Medan",
+            "Palembang",
+            "Makassar",
+            "Denpasar",
+            "Lainnya",
+        ],
+    };
+    HttpResponse::Ok().json(response)
 }

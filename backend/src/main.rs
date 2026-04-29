@@ -9,7 +9,7 @@ mod db;
 mod middleware;
 mod services;
 
-use handlers::{health_check, register, login, me, create_product, get_product, update_product, delete_product, get_seller_products, upload_file};
+use handlers::{health_check, register, login, me, create_product, get_product, get_products, update_product, delete_product, get_seller_products, upload_file, get_filter_options};
 use config::AppConfig;
 
 #[actix_web::main]
@@ -49,7 +49,10 @@ async fn main() -> std::io::Result<()> {
             .route("/auth/register", web::post().to(register))
             .route("/auth/login", web::post().to(login))
             .route("/auth/me", web::get().to(me))
+            // Filter options
+            .route("/options", web::get().to(get_filter_options))
             // Product routes (public)
+            .route("/products", web::get().to(get_products))
             .route("/products/{id}", web::get().to(get_product))
             // Product routes (seller only, protected by FromRequest)
             .route("/products", web::post().to(create_product))

@@ -1,0 +1,125 @@
+<div class="marketplace-container">
+  <!-- Header -->
+  <div class="marketplace-header">
+    <h1>Lapak Kambing</h1>
+    <p>Temukan hewan kurban terbaik dari peternak terpercaya</p>
+  </div>
+
+  <!-- Main Content -->
+  <div class="marketplace-content">
+    <!-- Filter Sidebar -->
+    <aside class="filter-sidebar">
+      <div class="filter-section">
+        <h3>Filter</h3>
+
+        <!-- Search -->
+        <div class="filter-group">
+          <label for="search">Cari</label>
+          <input
+            type="text"
+            id="search"
+            placeholder="Nama atau deskripsi..."
+            [ngModel]="filters.search"
+            (ngModelChange)="filters.search = $event; onSearchChange($any({ target: { value: $event } }))"
+            class="filter-input"
+          />
+        </div>
+
+        <!-- Type Filter -->
+        <div class="filter-group">
+          <label for="type">Jenis Hewan</label>
+          <select
+            id="type"
+            [ngModel]="filters.type"
+            (ngModelChange)="filters.type = $event"
+            class="filter-select"
+          >
+            <option value="">Semua Jenis</option>
+            @if (filterOptions) {
+              @for (type of filterOptions.types; track type) {
+                <option [value]="type">{{ type | titlecase }}</option>
+              }
+            }
+          </select>
+        </div>
+
+        <!-- Price Range -->
+        <div class="filter-group">
+          <label>Harga (IDR)</label>
+          <div class="price-range">
+            <input
+              type="number"
+              placeholder="Min"
+              [ngModel]="filters.min_price"
+              (ngModelChange)="filters.min_price = $event"
+              class="filter-input"
+            />
+            <span>-</span>
+            <input
+              type="number"
+              placeholder="Max"
+              [ngModel]="filters.max_price"
+              (ngModelChange)="filters.max_price = $event"
+              class="filter-input"
+            />
+          </div>
+        </div>
+
+        <!-- Location Filter -->
+        <div class="filter-group">
+          <label for="location">Lokasi</label>
+          <select
+            id="location"
+            [ngModel]="filters.location"
+            (ngModelChange)="filters.location = $event"
+            class="filter-select"
+          >
+            <option value="">Semua Lokasi</option>
+            @if (filterOptions) {
+              @for (loc of filterOptions.locations; track loc) {
+                <option [value]="loc">{{ loc }}</option>
+              }
+            }
+          </select>
+        </div>
+
+        <!-- Actions -->
+        <div class="filter-actions">
+          <button (click)="applyFilters()" class="btn-primary">Terapkan Filter</button>
+          <button (click)="resetFilters()" class="btn-secondary">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Products Grid -->
+    <main class="products-main">
+      @if (loading) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Memuat produk...</p>
+        </div>
+      } @else if (empty) {
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h3>Tidak ada produk</h3>
+          <p>Coba ubah filter atau kata kunci pencarian Anda</p>
+          <button (click)="resetFilters()" class="btn-primary">Reset Filter</button>
+        </div>
+      } @else {
+        <div class="products-grid">
+          @for (product of products; track product.id) {
+            <app-product-card [product]="product" (clicked)="onProductClick($event)" />
+          }
+        </div>
+
+        @if (products.length >= 12) {
+          <div class="load-more">
+            <button (click)="loadMore()" class="btn-load-more">Muat Lebih Banyak</button>
+          </div>
+        }
+      }
+    </main>
+  </div>
+</div>
