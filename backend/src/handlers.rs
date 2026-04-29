@@ -4,6 +4,7 @@
 use actix_web::{HttpResponse, Responder};
 
 pub mod auth_handler;
+pub mod product_handler;
 
 pub async fn health_check() -> impl Responder {
     HttpResponse::Ok().json(serde_json::json!({
@@ -14,3 +15,4 @@ pub async fn health_check() -> impl Responder {
 }
 
 pub use auth_handler::{register, login, me};
+pub use product_handler::{create_product, get_product, update_product, delete_product, get_seller_products, upload_file};

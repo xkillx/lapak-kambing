@@ -19,6 +19,11 @@ thiserror = "1.0"
 bcrypt = "0.15"
 env_logger = "0.11"
 actix-web-httpauth = "0.8"
+actix-multipart = "0.6"
+actix-files = "0.6"
+futures-util = "0.3"
+rand = "0.8"
+mime = "0.3"
 
 [dev-dependencies]
 tokio-test = "0.4"
