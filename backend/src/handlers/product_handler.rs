@@ -64,6 +64,7 @@ pub struct ProductDetailResponse {
     #[serde(flatten)]
     pub product: ProductResponse,
     pub seller_name: Option<String>,
+    pub seller_phone: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -161,10 +162,11 @@ pub async fn get_product(
     let product_id = path.into_inner();
 
     match ProductService::get_product_with_seller(&pool, product_id).await {
-        Ok(Some((product, seller_name))) => {
+        Ok(Some((product, seller_name, seller_phone))) => {
             let response = ProductDetailResponse {
                 product: product_to_response(product),
                 seller_name,
+                seller_phone,
             };
             HttpResponse::Ok().json(response)
         }

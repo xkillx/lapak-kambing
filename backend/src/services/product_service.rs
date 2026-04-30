@@ -118,7 +118,7 @@ impl ProductService {
     pub async fn get_product_with_seller(
         pool: &PgPool,
         product_id: Uuid,
-    ) -> Result<Option<(Product, Option<String>)>, sqlx::Error> {
+    ) -> Result<Option<(Product, Option<String>, Option<String>)>, sqlx::Error> {
         let row = sqlx::query(
             r#"
             SELECT
@@ -126,7 +126,8 @@ impl ProductService {
                 p.weight_kg, p.age_years, p.gender, p.vaccine_status,
                 p.description, p.location, p.image_url, p.available,
                 p.created_at, p.updated_at,
-                u.name as seller_name
+                u.name as seller_name,
+                u.phone as seller_phone
             FROM products p
             LEFT JOIN users u ON p.seller_id = u.id
             WHERE p.id = $1
@@ -156,7 +157,8 @@ impl ProductService {
                     updated_at: r.try_get("updated_at")?,
                 };
                 let seller_name: Option<String> = r.try_get("seller_name")?;
-                Ok(Some((product, seller_name)))
+                let seller_phone: Option<String> = r.try_get("seller_phone")?;
+                Ok(Some((product, seller_name, seller_phone)))
             }
             None => Ok(None),
         }

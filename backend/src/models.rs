@@ -11,6 +11,7 @@ pub struct User {
     pub email: String,
     pub role: String, // "buyer" or "seller"
     pub name: Option<String>,
+    pub phone: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }

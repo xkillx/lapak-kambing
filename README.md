@@ -120,6 +120,13 @@ docker-compose logs postgres
 
 # Connect to database
 docker exec -it lapak-kambing-db psql -U lapak_user -d lapak_kambing
+
+# Run migrations (manual)
+docker exec -it lapak-kambing-db psql -U lapak_user -d lapak_kambing -f /docker-entrypoint-initdb.d/001_create_users_table.sql
+# Or run all migrations:
+for migration in backend/migrations/*.sql; do
+  docker exec -i lapak-kambing-db psql -U lapak_user -d lapak_kambing < "$migration"
+done
 ```
 
 ---

@@ -6,10 +6,12 @@ import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CreateListingComponent } from './features/seller/create-listing/create-listing.component';
 import { MyListingsComponent } from './features/seller/my-listings/my-listings.component';
 import { MarketplaceComponent } from './features/marketplace/marketplace/marketplace.component';
+import { ProductDetailComponent } from './features/product-detail/product-detail.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/marketplace', pathMatch: 'full' },
   { path: 'marketplace', component: MarketplaceComponent },
+  { path: 'products/:id', component: ProductDetailComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },

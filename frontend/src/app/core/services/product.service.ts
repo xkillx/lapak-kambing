@@ -24,6 +24,7 @@ export interface Product {
 
 export interface ProductDetail extends Product {
   seller_name?: string;
+  seller_phone?: string;
 }
 
 export interface CreateProductDto {

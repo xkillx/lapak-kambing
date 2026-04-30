@@ -1,0 +1,120 @@
+<div class="product-detail-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Memuat detail produk...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-state">
+    <div class="error-icon">⚠️</div>
+    <h2>Produk Tidak Ditemukan</h2>
+    <p>Maaf, produk yang Anda cari tidak tersedia atau telah dihapus.</p>
+    <button (click)="goBack()" class="btn btn-primary">Kembali ke Katalog</button>
+  </div>
+
+  <!-- Product Detail -->
+  <div *ngIf="product && !loading && !error" class="product-detail">
+    <div class="product-detail-header">
+      <button (click)="goBack()" class="btn-back">← Kembali</button>
+      <button (click)="shareProduct()" class="btn-share" title="Bagikan Produk">📤 Share</button>
+    </div>
+
+    <div class="product-detail-content">
+      <!-- Product Image -->
+      <div class="product-image-section">
+        <div class="product-image">
+          <img
+            *ngIf="product.image_url"
+            [src]="'http://127.0.0.1:8000' + product.image_url"
+            [alt]="product.name"
+          />
+          <div *ngIf="!product.image_url" class="placeholder-image">
+            <span class="animal-icon">{{ getAnimalTypeIcon(product.animal_type) }}</span>
+          </div>
+          <span *ngIf="product.available" class="badge-available">Tersedia</span>
+          <span *ngIf="!product.available" class="badge-unavailable">Tidak Tersedia</span>
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info-section">
+        <div class="product-header">
+          <span class="animal-type">{{ getAnimalTypeIcon(product.animal_type) }} {{ product.animal_type }}</span>
+          <h1 class="product-name">{{ product.name }}</h1>
+          <p class="product-price">{{ formatPrice(product.price) }}</p>
+        </div>
+
+        <!-- Product Specifications -->
+        <div class="product-specs">
+          <h3>Spesifikasi</h3>
+          <div class="spec-grid">
+            <div class="spec-item">
+              <span class="spec-label">Berat:</span>
+              <span class="spec-value">{{ product.weight_kg }} kg</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Umur:</span>
+              <span class="spec-value">{{ product.age_years }} tahun</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Jenis Kelamin:</span>
+              <span class="spec-value">{{ product.gender === 'jantan' ? 'Jantan' : 'Betina' }}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Status Vaksin:</span>
+              <span class="spec-value">{{ product.vaccine_status || 'Tidak tersedia' }}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Lokasi:</span>
+              <span class="spec-value">📍 {{ product.location }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Description -->
+        <div class="product-description" *ngIf="product.description">
+          <h3>Deskripsi</h3>
+          <p>{{ product.description }}</p>
+        </div>
+
+        <!-- Seller Info -->
+        <div class="seller-info">
+          <h3>Informasi Penjual</h3>
+          <div class="seller-card">
+            <div class="seller-details">
+              <p class="seller-name">
+                <span class="label">Nama:</span>
+                {{ product.seller_name || 'Tidak tersedia' }}
+              </p>
+              <p class="seller-location">
+                <span class="label">Lokasi:</span>
+                📍 {{ product.location }}
+              </p>
+              <p class="seller-phone" *ngIf="product.seller_phone">
+                <span class="label">WhatsApp:</span>
+                {{ product.seller_phone }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Button -->
+        <div class="contact-section">
+          <button
+            (click)="contactViaWhatsApp()"
+            class="btn-whatsapp"
+            [class.disabled]="!sellerHasPhone"
+            [disabled]="!sellerHasPhone"
+          >
+            <span class="whatsapp-icon">💬</span>
+            <span class="whatsapp-text">Hubungi Penjual via WhatsApp</span>
+          </button>
+          <p *ngIf="!sellerHasPhone" class="no-phone-warning">
+            ⚠️ Nomor WhatsApp penjual tidak tersedia. Silakan hubungi admin.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
