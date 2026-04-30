@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { ProductService, Product } from '../../core/services/product.service';
+import { ProductService, Product, ProductDetail } from '../../core/services/product.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LoadingSpinnerComponent } from '../../components/loading-spinner/loading-spinner.component';
@@ -80,10 +80,10 @@ import { AuthService } from '../../core/services/auth.service';
                       </span>
                     </div>
                     <div class="flex items-center gap-2">
-                      <span class="material-symbols-outlined" [class]="product.available ? 'text-tertiary' : 'text-error']">
+                      <span class="material-symbols-outlined" [class.text-tertiary]="product.available" [class.text-error]="!product.available">
                         {{ product.available ? 'check_circle' : 'cancel' }}
                       </span>
-                      <span [class]="product.available ? 'text-tertiary' : 'text-error']">
+                      <span [class.text-tertiary]="product.available" [class.text-error]="!product.available">
                         {{ product.available ? 'Tersedia' : 'Tidak Tersedia' }}
                       </span>
                     </div>
@@ -148,7 +148,7 @@ import { AuthService } from '../../core/services/auth.service';
                 <span class="text-on-surface-variant text-xs font-label uppercase tracking-widest">
                   Status Vaksin
                 </span>
-                <span class="text-lg font-bold" [class]="product.vaccine_status ? 'text-tertiary' : 'text-outline']">
+                <span class="text-lg font-bold" [class.text-tertiary]="product.vaccine_status" [class.text-outline]="!product.vaccine_status">
                   {{ product.vaccine_status || 'Belum divaksin' }}
                 </span>
               </div>
@@ -240,7 +240,7 @@ export class ProductDetailComponent implements OnInit {
   private loadingService = inject(LoadingService);
   private toastService = inject(ToastService);
 
-  product: Product | null = null;
+  product: ProductDetail | null = null;
   isLoading = false;
   error = false;
 

@@ -175,7 +175,7 @@ export class NavComponent {
     const token = localStorage.getItem('auth_token');
     if (token) {
       this.isLoggedIn = true;
-      this.userEmail = this.authService.getUserEmail();
+      this.userEmail = this.authService.getUserEmail() || '';
       this.isSeller = this.authService.getUserRole() === 'seller';
     }
   }

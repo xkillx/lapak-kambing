@@ -5,8 +5,8 @@ import { RegisterComponent } from './features/auth/register/register.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CreateListingComponent } from './features/seller/create-listing/create-listing.component';
 import { MyListingsComponent } from './features/seller/my-listings/my-listings.component';
-import { MarketplaceComponent } from './features/marketplace/marketplace/marketplace.component';
-import { ProductDetailComponent } from './features/product-detail/product-detail.component';
+import { MarketplaceComponent } from './features/marketplace/marketplace-new.component';
+import { ProductDetailComponent } from './features/product-detail/product-detail-new.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/marketplace', pathMatch: 'full' },

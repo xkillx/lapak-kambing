@@ -82,6 +82,18 @@ export class AuthService {
     return !!this.getToken();
   }
 
+  getUserRole(): string | null {
+    return this.currentUserSubject.value?.role || null;
+  }
+
+  getUserEmail(): string | null {
+    return this.currentUserSubject.value?.email || null;
+  }
+
+  getCurrentUserValue(): AuthResponse['user'] | null {
+    return this.currentUserSubject.value;
+  }
+
   getToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }

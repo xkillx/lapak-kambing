@@ -1,20 +1,16 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { ProductList } from '../../core/services/product.service';
 
 export interface Product {
   id: string;
   animal_type: string;
   name: string;
   price: number;
-  weight_kg: number;
-  age_years: number;
-  gender: string;
-  vaccine_status?: string;
   location: string;
   image_url?: string;
   seller_name?: string;
-  available: boolean;
   created_at: string;
 }
 
@@ -34,19 +30,6 @@ export interface Product {
           [alt]="product.name"
           class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-
-        <!-- Health Badge (Floating) -->
-        <div
-          *ngIf="product.vaccine_status"
-          class="absolute top-4 left-4 glass-badge px-3 py-1 rounded-full flex items-center gap-2 backdrop-blur-md"
-        >
-          <span class="material-symbols-outlined text-sm material-symbols-filled">
-            verified
-          </span>
-          <span class="text-xs font-bold tracking-widest uppercase">
-            Health Certified
-          </span>
-        </div>
 
         <!-- Animal Type Badge -->
         <div
@@ -88,23 +71,15 @@ export interface Product {
               Berat
             </span>
             <span class="text-sm font-extrabold text-on-surface">
-              {{ product.weight_kg }}kg
+              {{ product.location }}
             </span>
           </div>
           <div class="bg-surface-container-low px-3 py-2 rounded-lg flex-1 text-center">
             <span class="block text-[10px] text-outline font-label-sm uppercase tracking-tighter">
-              Umur
+              Jenis
             </span>
-            <span class="text-sm font-extrabold text-on-surface">
-              {{ product.age_years }} Thn
-            </span>
-          </div>
-          <div class="bg-surface-container-low px-3 py-2 rounded-lg flex-1 text-center">
-            <span class="block text-[10px] text-outline font-label-sm uppercase tracking-tighter">
-              Kelamin
-            </span>
-            <span class="text-sm font-extrabold text-on-surface">
-              {{ product.gender === 'jantan' ? 'Jantan' : 'Betina' }}
+            <span class="text-sm font-extrabold text-on-surface capitalize">
+              {{ product.animal_type }}
             </span>
           </div>
         </div>
@@ -131,7 +106,7 @@ export interface Product {
   `]
 })
 export class ProductCardComponent {
-  @Input() product!: Product;
+  @Input() product!: ProductList;
 
   constructor(private router: Router) {}
 

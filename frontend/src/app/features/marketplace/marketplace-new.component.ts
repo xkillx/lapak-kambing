@@ -1,11 +1,12 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { ProductService, Product } from '../../core/services/product.service';
+import { ProductService, ProductList } from '../../core/services/product.service';
 import { LoadingService } from '../../core/services/loading.service';
-import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
-import { EmptyStateComponent } from '../empty-state/empty-state.component';
+import { LoadingSpinnerComponent } from '../../components/loading-spinner/loading-spinner.component';
+import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { ToastService } from '../../core/services/toast.service';
+import { ProductCardComponent } from '../../components/product-card/product-card-new.component';
 
 @Component({
   selector: 'app-marketplace',
@@ -14,7 +15,8 @@ import { ToastService } from '../../core/services/toast.service';
     CommonModule,
     RouterModule,
     LoadingSpinnerComponent,
-    EmptyStateComponent
+    EmptyStateComponent,
+    ProductCardComponent
   ],
   template: `
     <div class="min-h-screen bg-surface">
@@ -108,7 +110,7 @@ import { ToastService } from '../../core/services/toast.service';
                     max="50"
                     step="1"
                     [value]="filters.maxPrice / 1000000"
-                    (input)="filters.maxPrice = $event.target.value * 1000000; applyFilters()"
+                    (input)="filters.maxPrice = $any($event.target).value * 1000000; applyFilters()"
                     class="w-full h-1 bg-outline-variant rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                   <div class="flex justify-between text-xs font-bold text-on-surface-variant">
@@ -128,14 +130,14 @@ import { ToastService } from '../../core/services/toast.service';
                     type="number"
                     placeholder="Min"
                     [value]="filters.minWeight"
-                    (input)="filters.minWeight = $event.target.value; applyFilters()"
+                    (input)="filters.minWeight = $any($event.target).value; applyFilters()"
                     class="input-minimal"
                   />
                   <input
                     type="number"
                     placeholder="Max"
                     [value]="filters.maxWeight"
-                    (input)="filters.maxWeight = $event.target.value; applyFilters()"
+                    (input)="filters.maxWeight = $any($event.target).value; applyFilters()"
                     class="input-minimal"
                   />
                 </div>
@@ -148,7 +150,7 @@ import { ToastService } from '../../core/services/toast.service';
                 </label>
                 <select
                   [value]="filters.location"
-                  (change)="filters.location = $event.target.value; applyFilters()"
+                  (change)="filters.location = $any($event.target).value; applyFilters()"
                   class="w-full input-minimal"
                 >
                   <option value="">Semua Lokasi</option>
@@ -180,7 +182,7 @@ import { ToastService } from '../../core/services/toast.service';
               <div class="flex items-center gap-2 text-sm font-medium text-on-surface-variant">
                 <span>Urutkan:</span>
                 <select
-                  (change)="sortProducts($event.target.value)"
+                  (change)="sortProducts($any($event.target).value)"
                   class="bg-transparent border-none font-bold text-primary focus:ring-0 cursor-pointer"
                 >
                   <option value="newest">Terbaru</option>
@@ -221,8 +223,8 @@ import { ToastService } from '../../core/services/toast.service';
               class="mt-12 flex justify-center gap-2"
             >
               <button
-                *ngFor="let page of totalPages"
-                (click)="currentPage = page; scrollToProducts()"
+                *ngFor="let page of pageNumbers"
+                (click)="goToPage(page)"
                 [class]="{
                   'w-10 h-10 rounded-lg font-bold transition-all': true,
                   'bg-primary text-on-primary': currentPage === page,
@@ -233,7 +235,7 @@ import { ToastService } from '../../core/services/toast.service';
               </button>
               <button
                 *ngIf="currentPage < totalPages"
-                (click)="currentPage++; scrollToProducts()"
+                (click)="nextPage()"
                 class="w-10 h-10 rounded-lg hover:bg-surface-container-high font-bold transition-all flex items-center justify-center"
               >
                 <span class="material-symbols-outlined">chevron_right</span>
@@ -251,8 +253,8 @@ export class MarketplaceComponent implements OnInit {
   private loadingService = inject(LoadingService);
   private toastService = inject(ToastService);
 
-  products: Product[] = [];
-  filteredProducts: Product[] = [];
+  products: ProductList[] = [];
+  filteredProducts: ProductList[] = [];
   isLoading = false;
 
   // Filters
@@ -288,13 +290,13 @@ export class MarketplaceComponent implements OnInit {
     this.loadingService.show();
 
     try {
-      const allProducts = await this.productService.getProducts(
-        this.filters.type,
-        this.filters.minPrice,
-        this.filters.maxPrice,
-        this.filters.location,
-        this.filters.search
-      ).toPromise();
+      const allProducts = await this.productService.getProducts({
+        type: this.filters.type.length > 0 ? this.filters.type[0] : undefined,
+        min_price: this.filters.minPrice,
+        max_price: this.filters.maxPrice,
+        location: this.filters.location,
+        search: this.filters.search
+      }).toPromise();
 
       this.products = allProducts || [];
       this.applyFilters();
@@ -307,7 +309,7 @@ export class MarketplaceComponent implements OnInit {
     }
   }
 
-  get paginatedProducts(): Product[] {
+  get paginatedProducts(): ProductList[] {
     const start = (this.currentPage - 1) * this.itemsPerPage;
     return this.filteredProducts.slice(start, start + this.itemsPerPage);
   }
@@ -316,12 +318,30 @@ export class MarketplaceComponent implements OnInit {
     return Math.ceil(this.filteredProducts.length / this.itemsPerPage);
   }
 
-  toggleFilter(type: string, value: string): void {
-    const index = this.filters[type].indexOf(value);
-    if (index === -1) {
-      this.filters[type].push(value);
-    } else {
-      this.filters[type].splice(index, 1);
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  }
+
+  goToPage(page: number): void {
+    this.currentPage = page;
+    this.scrollToProducts();
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+      this.scrollToProducts();
+    }
+  }
+
+  toggleFilter(filterType: string, value: string): void {
+    if (filterType === 'type') {
+      const index = this.filters.type.indexOf(value);
+      if (index === -1) {
+        this.filters.type.push(value);
+      } else {
+        this.filters.type.splice(index, 1);
+      }
     }
     this.applyFilters();
   }
@@ -335,14 +355,6 @@ export class MarketplaceComponent implements OnInit {
 
       // Price filter
       if (product.price < this.filters.minPrice || product.price > this.filters.maxPrice) {
-        return false;
-      }
-
-      // Weight filter
-      if (this.filters.minWeight > 0 && product.weight_kg < this.filters.minWeight) {
-        return false;
-      }
-      if (this.filters.maxWeight > 0 && product.weight_kg > this.filters.maxWeight) {
         return false;
       }
 
@@ -364,9 +376,6 @@ export class MarketplaceComponent implements OnInit {
         break;
       case 'price_high':
         this.filteredProducts.sort((a, b) => b.price - a.price);
-        break;
-      case 'weight':
-        this.filteredProducts.sort((a, b) => b.weight_kg - a.weight_kg);
         break;
       default:
         this.filteredProducts.sort((a, b) =>
