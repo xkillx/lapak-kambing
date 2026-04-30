@@ -10,59 +10,53 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="min-h-screen flex items-center justify-center bg-surface py-12 px-4 sm:px-6 lg:px-8">
       <div class="max-w-md w-full space-y-8">
-        <div>
-          <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Create your account
+        <!-- Header -->
+        <div class="text-center space-y-3">
+          <h2 class="display-sm text-primary font-headline tracking-tight">
+            Bergabung Bersama Kami
           </h2>
-          <p class="mt-2 text-center text-sm text-gray-600">
-            Bergabung dengan Lapak Kambing
+          <p class="body-md text-on-surface-variant">
+            Platform digital untuk peternak hewan kurban terpercaya
           </p>
         </div>
 
         <form class="mt-8 space-y-6" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-          <div class="rounded-md shadow-sm space-y-4">
+          <div class="bg-surface-container-lowest rounded-2xl p-8 editorial-shadow space-y-5">
             <!-- Name -->
             <div>
-              <label for="name" class="block text-sm font-medium text-gray-700">
-                Name (optional)
+              <label for="name" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
+                Nama Lengkap
               </label>
               <input
                 id="name"
                 type="text"
                 formControlName="name"
-                class="mt-1 appearance-none relative block w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                [ngClass]="{
-                  'border-gray-300': nameField.pristine || nameField.valid,
-                  'border-red-500': nameField.invalid && nameField.touched
-                }"
-                placeholder="Your name"
+                class="input-minimal"
+                placeholder="Nama Anda"
               />
             </div>
 
             <!-- Email -->
             <div>
-              <label for="email" class="block text-sm font-medium text-gray-700">
-                Email address <span class="text-red-500">*</span>
+              <label for="email" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
+                Email <span class="text-error">*</span>
               </label>
               <input
                 id="email"
                 type="email"
                 formControlName="email"
-                class="mt-1 appearance-none relative block w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                [ngClass]="{
-                  'border-gray-300': emailField.pristine || emailField.valid,
-                  'border-red-500': emailField.invalid && emailField.touched
-                }"
-                placeholder="Email address"
+                class="input-minimal"
+                [class.input-error]="emailField.invalid && emailField.touched"
+                placeholder="nama@email.com"
               />
               @if (emailField.invalid && emailField.touched) {
-                <p class="mt-1 text-sm text-red-600">
+                <p class="mt-2 text-sm text-error">
                   @if (emailField.errors?.['required']) {
-                    Email is required
+                    Email wajib diisi
                   } @else if (emailField.errors?.['email']) {
-                    Please enter a valid email address
+                    Masukkan email yang valid
                   }
                 </p>
               }
@@ -70,62 +64,57 @@ import { ToastService } from '../../../core/services/toast.service';
 
             <!-- Password -->
             <div>
-              <label for="password" class="block text-sm font-medium text-gray-700">
-                Password <span class="text-red-500">*</span>
+              <label for="password" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
+                Kata Sandi <span class="text-error">*</span>
               </label>
               <input
                 id="password"
                 type="password"
                 formControlName="password"
-                class="mt-1 appearance-none relative block w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                [ngClass]="{
-                  'border-gray-300': passwordField.pristine || passwordField.valid,
-                  'border-red-500': passwordField.invalid && passwordField.touched
-                }"
-                placeholder="Password (min 8 characters)"
+                class="input-minimal"
+                [class.input-error]="passwordField.invalid && passwordField.touched"
+                placeholder="Minimal 8 karakter"
               />
               @if (passwordField.invalid && passwordField.touched) {
-                <p class="mt-1 text-sm text-red-600">
+                <p class="mt-2 text-sm text-error">
                   @if (passwordField.errors?.['required']) {
-                    Password is required
+                    Kata sandi wajib diisi
                   } @else if (passwordField.errors?.['minlength']) {
-                    Password must be at least 8 characters
-                  } @else if (passwordField.errors?.['weak']) {
-                    Password must contain uppercase, lowercase, and number
+                    Minimal 8 karakter
                   }
                 </p>
               }
 
               <!-- Password strength indicator -->
               @if (passwordField.value && passwordField.value.length >= 8) {
-                <div class="mt-2">
+                <div class="mt-3">
                   <div class="flex gap-1">
-                    <div class="h-1 flex-1 rounded"
+                    <div class="h-1.5 flex-1 rounded-lg"
                       [ngClass]="{
-                        'bg-red-500': passwordStrength < 2,
-                        'bg-yellow-500': passwordStrength >= 2 && passwordStrength < 4,
-                        'bg-green-500': passwordStrength >= 4
+                        'bg-error': passwordStrength < 2,
+                        'bg-soil-light': passwordStrength >= 2 && passwordStrength < 4,
+                        'bg-tertiary': passwordStrength >= 4
                       }">
                     </div>
-                    <div class="h-1 flex-1 rounded"
+                    <div class="h-1.5 flex-1 rounded-lg"
                       [ngClass]="{
-                        'bg-gray-200': passwordStrength < 2,
-                        'bg-red-500': passwordStrength >= 2 && passwordStrength < 4,
-                        'bg-green-500': passwordStrength >= 4
+                        'bg-surface-container-high': passwordStrength < 2,
+                        'bg-error': passwordStrength >= 2 && passwordStrength < 4,
+                        'bg-tertiary': passwordStrength >= 4
                       }">
                     </div>
-                    <div class="h-1 flex-1 rounded"
+                    <div class="h-1.5 flex-1 rounded-lg"
                       [ngClass]="{
-                        'bg-gray-200': passwordStrength < 4,
-                        'bg-green-500': passwordStrength >= 4
+                        'bg-surface-container-high': passwordStrength < 4,
+                        'bg-tertiary': passwordStrength >= 4
                       }">
                     </div>
                   </div>
-                  <p class="mt-1 text-xs"
+                  <p class="mt-2 text-label-sm font-bold"
                     [ngClass]="{
-                      'text-red-600': passwordStrength < 2,
-                      'text-yellow-600': passwordStrength >= 2 && passwordStrength < 4,
-                      'text-green-600': passwordStrength >= 4
+                      'text-error': passwordStrength < 2,
+                      'text-soil-dark': passwordStrength >= 2 && passwordStrength < 4,
+                      'text-tertiary': passwordStrength >= 4
                     }">
                     {{ passwordStrengthText }}
                   </p>
@@ -134,18 +123,30 @@ import { ToastService } from '../../../core/services/toast.service';
 
               <!-- Password requirements -->
               @if (passwordField.value && passwordField.value.length > 0) {
-                <div class="mt-2 text-xs space-y-1">
-                  <p [ngClass]="passwordField.value?.length >= 8 ? 'text-green-600' : 'text-gray-500'">
-                    ✓ At least 8 characters
+                <div class="mt-3 text-body-sm space-y-2">
+                  <p [ngClass]="passwordField.value?.length >= 8 ? 'text-tertiary' : 'text-on-surface-variant'">
+                    <span class="material-symbols-outlined text-sm align-middle">
+                      {{ passwordField.value?.length >= 8 ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    Minimal 8 karakter
                   </p>
-                  <p [ngClass]="hasUpperCase ? 'text-green-600' : 'text-gray-500'">
-                    ✓ One uppercase letter
+                  <p [ngClass]="hasUpperCase ? 'text-tertiary' : 'text-on-surface-variant'">
+                    <span class="material-symbols-outlined text-sm align-middle">
+                      {{ hasUpperCase ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    Satu huruf kapital
                   </p>
-                  <p [ngClass]="hasLowerCase ? 'text-green-600' : 'text-gray-500'">
-                    ✓ One lowercase letter
+                  <p [ngClass]="hasLowerCase ? 'text-tertiary' : 'text-on-surface-variant'">
+                    <span class="material-symbols-outlined text-sm align-middle">
+                      {{ hasLowerCase ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    Satu huruf kecil
                   </p>
-                  <p [ngClass]="hasDigit ? 'text-green-600' : 'text-gray-500'">
-                    ✓ One number
+                  <p [ngClass]="hasDigit ? 'text-tertiary' : 'text-on-surface-variant'">
+                    <span class="material-symbols-outlined text-sm align-middle">
+                      {{ hasDigit ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    Satu angka
                   </p>
                 </div>
               }
@@ -153,26 +154,23 @@ import { ToastService } from '../../../core/services/toast.service';
 
             <!-- Confirm Password -->
             <div>
-              <label for="confirmPassword" class="block text-sm font-medium text-gray-700">
-                Confirm Password <span class="text-red-500">*</span>
+              <label for="confirmPassword" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
+                Konfirmasi Kata Sandi <span class="text-error">*</span>
               </label>
               <input
                 id="confirmPassword"
                 type="password"
                 formControlName="confirmPassword"
-                class="mt-1 appearance-none relative block w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                [ngClass]="{
-                  'border-gray-300': confirmPasswordField.pristine || confirmPasswordField.valid,
-                  'border-red-500': confirmPasswordField.invalid && confirmPasswordField.touched
-                }"
-                placeholder="Confirm your password"
+                class="input-minimal"
+                [class.input-error]="confirmPasswordField.invalid && confirmPasswordField.touched"
+                placeholder="Ulangi kata sandi"
               />
               @if (confirmPasswordField.invalid && confirmPasswordField.touched) {
-                <p class="mt-1 text-sm text-red-600">
+                <p class="mt-2 text-sm text-error">
                   @if (confirmPasswordField.errors?.['required']) {
-                    Please confirm your password
+                    Konfirmasi kata sandi wajib diisi
                   } @else if (confirmPasswordField.errors?.['mismatch']) {
-                    Passwords do not match
+                    Kata sandi tidak cocok
                   }
                 </p>
               }
@@ -180,25 +178,22 @@ import { ToastService } from '../../../core/services/toast.service';
 
             <!-- Role -->
             <div>
-              <label for="role" class="block text-sm font-medium text-gray-700">
-                I want to <span class="text-red-500">*</span>
+              <label for="role" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
+                Daftar Sebagai <span class="text-error">*</span>
               </label>
               <select
                 id="role"
                 formControlName="role"
-                class="mt-1 block w-full pl-3 pr-10 py-2 border rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                [ngClass]="{
-                  'border-gray-300': roleField.pristine || roleField.valid,
-                  'border-red-500': roleField.invalid && roleField.touched
-                }"
+                class="input-minimal"
+                [class.input-error]="roleField.invalid && roleField.touched"
               >
-                <option value="">Select role</option>
-                <option value="buyer">Buy animals</option>
-                <option value="seller">Sell animals</option>
+                <option value="">Pilih peran</option>
+                <option value="buyer">Pembeli</option>
+                <option value="seller">Penjual</option>
               </select>
               @if (roleField.invalid && roleField.touched) {
-                <p class="mt-1 text-sm text-red-600">
-                  Please select your role
+                <p class="mt-2 text-sm text-error">
+                  Pilih peran Anda
                 </p>
               }
             </div>
@@ -206,8 +201,9 @@ import { ToastService } from '../../../core/services/toast.service';
 
           <!-- Error Message -->
           @if (errorMessage) {
-            <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded relative">
-              <span class="block sm:inline">{{ errorMessage }}</span>
+            <div class="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-3">
+              <span class="material-symbols-outlined text-xl">error</span>
+              <span class="text-sm flex-1">{{ errorMessage }}</span>
             </div>
           }
 
@@ -216,25 +212,25 @@ import { ToastService } from '../../../core/services/toast.service';
             <button
               type="submit"
               [disabled]="registerForm.invalid || isLoading"
-              class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              class="w-full bg-primary text-on-primary py-4 rounded-xl font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity shadow-float disabled:opacity-50 disabled:cursor-not-allowed"
             >
               @if (isLoading) {
-                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin h-5 w-5 text-on-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <span>Creating account...</span>
+                <span>Memproses...</span>
               } @else {
-                <span>Sign up</span>
+                <span>Daftar Sekarang</span>
               }
             </button>
           </div>
 
           <!-- Login Link -->
           <div class="text-center">
-            <span class="text-sm text-gray-600">Already have an account? </span>
-            <a routerLink="/login" class="font-medium text-indigo-600 hover:text-indigo-500">
-              Sign in
+            <span class="text-sm text-on-surface-variant">Sudah punya akun? </span>
+            <a routerLink="/login" class="font-bold text-primary hover:opacity-80 transition-opacity">
+              Masuk
             </a>
           </div>
         </form>

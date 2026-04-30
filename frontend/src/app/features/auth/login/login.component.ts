@@ -10,49 +10,48 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="min-h-screen flex items-center justify-center bg-surface py-12 px-4 sm:px-6 lg:px-8">
       <div class="max-w-md w-full space-y-8">
-        <div>
-          <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Sign in to your account
+        <!-- Header -->
+        <div class="text-center space-y-3">
+          <h2 class="display-sm text-primary font-headline tracking-tight">
+            Selamat Datang Kembali
           </h2>
-          <p class="mt-2 text-center text-sm text-gray-600">
-            Welcome back to Lapak Kambing
+          <p class="body-md text-on-surface-variant">
+            Masuk ke Lapak Kambing untuk melanjutkan
           </p>
         </div>
 
         <form class="mt-8 space-y-6" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-          <div class="rounded-md shadow-sm -space-y-px">
+          <div class="bg-surface-container-lowest rounded-2xl p-8 editorial-shadow space-y-5">
             <!-- Email -->
             <div>
-              <label for="email" class="sr-only">Email address</label>
+              <label for="email" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
+                Email
+              </label>
               <input
                 id="email"
                 type="email"
                 formControlName="email"
-                class="appearance-none rounded-none relative block w-full px-3 py-2 border rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                [ngClass]="{
-                  'border-gray-300': emailField.pristine || emailField.valid,
-                  'border-red-500': emailField.invalid && emailField.touched
-                }"
-                placeholder="Email address"
+                class="input-minimal"
+                [class.input-error]="emailField.invalid && emailField.touched"
+                placeholder="nama@email.com"
                 [disabled]="isLoading"
               />
             </div>
 
             <!-- Password -->
             <div>
-              <label for="password" class="sr-only">Password</label>
+              <label for="password" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
+                Kata Sandi
+              </label>
               <input
                 id="password"
                 type="password"
                 formControlName="password"
-                class="appearance-none rounded-none relative block w-full px-3 py-2 border rounded-b-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                [ngClass]="{
-                  'border-gray-300': passwordField.pristine || passwordField.valid,
-                  'border-red-500': passwordField.invalid && passwordField.touched
-                }"
-                placeholder="Password"
+                class="input-minimal"
+                [class.input-error]="passwordField.invalid && passwordField.touched"
+                placeholder="Kata sandi Anda"
                 [disabled]="isLoading"
               />
             </div>
@@ -60,18 +59,19 @@ import { ToastService } from '../../../core/services/toast.service';
 
           <!-- Validation Errors -->
           @if ((emailField.invalid && emailField.touched) || (passwordField.invalid && passwordField.touched)) {
-            <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded relative">
-              <ul class="list-disc list-inside text-sm">
+            <div class="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-3">
+              <span class="material-symbols-outlined text-xl">error</span>
+              <ul class="text-sm flex-1 list-disc list-inside">
                 @if (emailField.invalid && emailField.touched) {
                   @if (emailField.errors?.['required']) {
-                    <li>Email is required</li>
+                    <li>Email wajib diisi</li>
                   } @else if (emailField.errors?.['email']) {
-                    <li>Please enter a valid email address</li>
+                    <li>Masukkan email yang valid</li>
                   }
                 }
                 @if (passwordField.invalid && passwordField.touched) {
                   @if (passwordField.errors?.['required']) {
-                    <li>Password is required</li>
+                    <li>Kata sandi wajib diisi</li>
                   }
                 }
               </ul>
@@ -80,8 +80,9 @@ import { ToastService } from '../../../core/services/toast.service';
 
           <!-- Server Error Message -->
           @if (errorMessage) {
-            <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded relative">
-              <span class="block sm:inline">{{ errorMessage }}</span>
+            <div class="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-3">
+              <span class="material-symbols-outlined text-xl">error</span>
+              <span class="text-sm flex-1">{{ errorMessage }}</span>
             </div>
           }
 
@@ -90,25 +91,25 @@ import { ToastService } from '../../../core/services/toast.service';
             <button
               type="submit"
               [disabled]="loginForm.invalid || isLoading"
-              class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              class="w-full bg-primary text-on-primary py-4 rounded-xl font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity shadow-float disabled:opacity-50 disabled:cursor-not-allowed"
             >
               @if (isLoading) {
-                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin h-5 w-5 text-on-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <span>Signing in...</span>
+                <span>Memproses...</span>
               } @else {
-                <span>Sign in</span>
+                <span>Masuk</span>
               }
             </button>
           </div>
 
           <!-- Register Link -->
           <div class="text-center">
-            <span class="text-sm text-gray-600">Don't have an account? </span>
-            <a routerLink="/register" class="font-medium text-indigo-600 hover:text-indigo-500">
-              Sign up
+            <span class="text-sm text-on-surface-variant">Belum punya akun? </span>
+            <a routerLink="/register" class="font-bold text-primary hover:opacity-80 transition-opacity">
+              Daftar Sekarang
             </a>
           </div>
         </form>
