@@ -6,33 +6,59 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use std::io::Write;
 use std::path::Path;
+use validator::Validate;
 
 use crate::services::product_service::{ProductService, CreateProductRequest, UpdateProductRequest, ProductFilters};
 use crate::middleware::AuthenticatedUser;
 use crate::models::Product;
+use crate::errors::ErrorResponse;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Validate)]
 pub struct CreateProductDto {
+    #[validate(custom = "crate::validators::validate_animal_type")]
     pub animal_type: String,
+
+    #[validate(custom = "crate::validators::validate_product_name")]
     pub name: String,
+
+    #[validate(custom = "crate::validators::validate_non_negative")]
     pub price: f64,
+
+    #[validate(custom = "crate::validators::validate_positive")]
     pub weight_kg: f64,
+
+    #[validate(custom = "crate::validators::validate_positive")]
     pub age_years: f64,
+
+    #[validate(custom = "crate::validators::validate_gender")]
     pub gender: String,
+
     pub vaccine_status: Option<String>,
     pub description: Option<String>,
     pub location: String,
     pub image_url: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Validate)]
 pub struct UpdateProductDto {
+    #[validate(custom = "crate::validators::validate_animal_type")]
     pub animal_type: Option<String>,
+
+    #[validate(custom = "crate::validators::validate_product_name")]
     pub name: Option<String>,
+
+    #[validate(custom = "crate::validators::validate_non_negative")]
     pub price: Option<f64>,
+
+    #[validate(custom = "crate::validators::validate_positive")]
     pub weight_kg: Option<f64>,
+
+    #[validate(custom = "crate::validators::validate_positive")]
     pub age_years: Option<f64>,
+
+    #[validate(custom = "crate::validators::validate_gender")]
     pub gender: Option<String>,
+
     pub vaccine_status: Option<String>,
     pub description: Option<String>,
     pub location: Option<String>,
@@ -87,10 +113,10 @@ pub struct FilterOptionsResponse {
 }
 
 #[derive(Debug, Serialize)]
-pub struct ErrorResponse {
+pub struct UploadResponse {
     pub success: bool,
-    pub message: String,
-    pub errors: Option<Vec<String>>,
+    pub url: Option<String>,
+    pub message: Option<String>,
 }
 
 fn product_to_response(product: Product) -> ProductResponse {
@@ -121,8 +147,44 @@ pub async fn create_product(
     if user.role != "seller" {
         return HttpResponse::Forbidden().json(ErrorResponse {
             success: false,
-            message: "Only sellers can create products".to_string(),
+            message: "Hanya penjual yang dapat membuat produk".to_string(),
             errors: None,
+        });
+    }
+
+    // Validate request
+    if let Err(errors) = dto.validate() {
+        let mut error_map = std::collections::HashMap::new();
+
+        for (field, field_errors) in errors.errors() {
+            let messages: Vec<String> = match field_errors {
+                validator::ValidationErrorsKind::Field(errors) => {
+                    errors.iter().map(|e| {
+                        if let Some(msg) = &e.message {
+                            msg.to_string()
+                        } else {
+                            match e.code.as_ref() {
+                                "must_be_positive" => "Nilai harus lebih dari 0".to_string(),
+                                "must_be_non_negative" => "Nilai tidak boleh negatif".to_string(),
+                                "invalid_animal_type" => "Jenis hewan tidak valid".to_string(),
+                                "invalid_gender" => "Jenis kelamin tidak valid".to_string(),
+                                "name_empty" => "Nama hewan tidak boleh kosong".to_string(),
+                                "name_too_long" => "Nama hewan maksimal 255 karakter".to_string(),
+                                _ => "Validasi gagal".to_string(),
+                            }
+                        }
+                    }).collect()
+                }
+                _ => vec!["Validasi gagal".to_string()],
+            };
+
+            error_map.insert(field.to_string(), messages);
+        }
+
+        return HttpResponse::BadRequest().json(ErrorResponse {
+            success: false,
+            message: "Validasi input gagal".to_string(),
+            errors: Some(error_map),
         });
     }
 
@@ -147,9 +209,9 @@ pub async fn create_product(
             let response = product_to_response(product);
             HttpResponse::Created().json(response)
         }
-        Err(e) => HttpResponse::InternalServerError().json(ErrorResponse {
+        Err(_) => HttpResponse::InternalServerError().json(ErrorResponse {
             success: false,
-            message: format!("Failed to create product: {}", e),
+            message: "Gagal membuat produk".to_string(),
             errors: None,
         }),
     }
@@ -172,12 +234,12 @@ pub async fn get_product(
         }
         Ok(None) => HttpResponse::NotFound().json(ErrorResponse {
             success: false,
-            message: "Product not found".to_string(),
+            message: "Produk tidak ditemukan atau telah dihapus".to_string(),
             errors: None,
         }),
-        Err(e) => HttpResponse::InternalServerError().json(ErrorResponse {
+        Err(_) => HttpResponse::InternalServerError().json(ErrorResponse {
             success: false,
-            message: format!("Database error: {}", e),
+            message: "Terjadi kesalahan pada server".to_string(),
             errors: None,
         }),
     }
@@ -192,8 +254,36 @@ pub async fn update_product(
     if user.role != "seller" {
         return HttpResponse::Forbidden().json(ErrorResponse {
             success: false,
-            message: "Only sellers can update products".to_string(),
+            message: "Hanya penjual yang dapat mengupdate produk".to_string(),
             errors: None,
+        });
+    }
+
+    // Validate request if any field is present
+    if let Err(errors) = dto.validate() {
+        let mut error_map = std::collections::HashMap::new();
+
+        for (field, field_errors) in errors.errors() {
+            let messages: Vec<String> = match field_errors {
+                validator::ValidationErrorsKind::Field(errors) => {
+                    errors.iter().map(|e| {
+                        if let Some(msg) = &e.message {
+                            msg.to_string()
+                        } else {
+                            "Validasi gagal".to_string()
+                        }
+                    }).collect()
+                }
+                _ => vec!["Validasi gagal".to_string()],
+            };
+
+            error_map.insert(field.to_string(), messages);
+        }
+
+        return HttpResponse::BadRequest().json(ErrorResponse {
+            success: false,
+            message: "Validasi input gagal".to_string(),
+            errors: Some(error_map),
         });
     }
 
@@ -221,12 +311,12 @@ pub async fn update_product(
         }
         Ok(None) => HttpResponse::NotFound().json(ErrorResponse {
             success: false,
-            message: "Product not found or you don't own it".to_string(),
+            message: "Produk tidak ditemukan atau bukan milik Anda".to_string(),
             errors: None,
         }),
-        Err(e) => HttpResponse::InternalServerError().json(ErrorResponse {
+        Err(_) => HttpResponse::InternalServerError().json(ErrorResponse {
             success: false,
-            message: format!("Failed to update product: {}", e),
+            message: "Gagal mengupdate produk".to_string(),
             errors: None,
         }),
     }
@@ -240,7 +330,7 @@ pub async fn delete_product(
     if user.role != "seller" {
         return HttpResponse::Forbidden().json(ErrorResponse {
             success: false,
-            message: "Only sellers can delete products".to_string(),
+            message: "Hanya penjual yang dapat menghapus produk".to_string(),
             errors: None,
         });
     }
@@ -251,16 +341,16 @@ pub async fn delete_product(
     match ProductService::delete_product(&pool, product_id, seller_id).await {
         Ok(true) => HttpResponse::Ok().json(serde_json::json!({
             "success": true,
-            "message": "Product deleted successfully"
+            "message": "Produk berhasil dihapus"
         })),
         Ok(false) => HttpResponse::NotFound().json(ErrorResponse {
             success: false,
-            message: "Product not found or you don't own it".to_string(),
+            message: "Produk tidak ditemukan atau bukan milik Anda".to_string(),
             errors: None,
         }),
-        Err(e) => HttpResponse::InternalServerError().json(ErrorResponse {
+        Err(_) => HttpResponse::InternalServerError().json(ErrorResponse {
             success: false,
-            message: format!("Failed to delete product: {}", e),
+            message: "Gagal menghapus produk".to_string(),
             errors: None,
         }),
     }
@@ -274,7 +364,7 @@ pub async fn get_seller_products(
     if user.role != "seller" {
         return HttpResponse::Forbidden().json(ErrorResponse {
             success: false,
-            message: "Only sellers can view their products".to_string(),
+            message: "Hanya penjual yang dapat melihat produk mereka".to_string(),
             errors: None,
         });
     }
@@ -291,9 +381,9 @@ pub async fn get_seller_products(
                 .collect();
             HttpResponse::Ok().json(response)
         }
-        Err(e) => HttpResponse::InternalServerError().json(ErrorResponse {
+        Err(_) => HttpResponse::InternalServerError().json(ErrorResponse {
             success: false,
-            message: format!("Failed to fetch products: {}", e),
+            message: "Gagal mengambil daftar produk".to_string(),
             errors: None,
         }),
     }
@@ -312,15 +402,22 @@ pub async fn upload_file(
     if user.role != "seller" {
         return HttpResponse::Forbidden().json(ErrorResponse {
             success: false,
-            message: "Only sellers can upload files".to_string(),
+            message: "Hanya penjual yang dapat mengupload file".to_string(),
             errors: None,
         });
     }
 
     let upload_dir = "uploads/products/";
-    std::fs::create_dir_all(upload_dir).unwrap();
 
-    while let Some(mut field) = payload.next().await {
+    if let Err(_) = std::fs::create_dir_all(upload_dir) {
+        return HttpResponse::InternalServerError().json(ErrorResponse {
+            success: false,
+            message: "Gagal membuat direktori upload".to_string(),
+            errors: None,
+        });
+    }
+
+    while let Some(field) = payload.next().await {
         let mut field = match field {
             Ok(f) => f,
             Err(_) => continue,
@@ -330,10 +427,10 @@ pub async fn upload_file(
         let valid_types = vec!["image/jpeg", "image/png", "image/webp"];
 
         if !valid_types.contains(&content_type.as_str()) {
-            return HttpResponse::BadRequest().json(ErrorResponse {
+            return HttpResponse::BadRequest().json(UploadResponse {
                 success: false,
-                message: "Invalid file type. Only jpg, png, webp allowed".to_string(),
-                errors: None,
+                url: None,
+                message: Some("Format file tidak valid. Hanya jpg, png, dan webp yang diperbolehkan.".to_string()),
             });
         }
 
@@ -358,11 +455,11 @@ pub async fn upload_file(
 
         let mut file = match std::fs::File::create(&filepath) {
             Ok(f) => f,
-            Err(e) => {
-                return HttpResponse::InternalServerError().json(ErrorResponse {
+            Err(_) => {
+                return HttpResponse::InternalServerError().json(UploadResponse {
                     success: false,
-                    message: format!("Failed to create file: {}", e),
-                    errors: None,
+                    url: None,
+                    message: Some("Gagal membuat file".to_string()),
                 })
             }
         };
@@ -378,33 +475,36 @@ pub async fn upload_file(
 
             size += chunk.len() as u64;
             if size > MAX_SIZE {
-                return HttpResponse::BadRequest().json(ErrorResponse {
+                // Clean up file if too large
+                let _ = std::fs::remove_file(&filepath);
+                return HttpResponse::PayloadTooLarge().json(UploadResponse {
                     success: false,
-                    message: "File too large. Max size is 5MB".to_string(),
-                    errors: None,
+                    url: None,
+                    message: Some("Ukuran file terlalu besar. Maksimal 5MB.".to_string()),
                 });
             }
 
             if file.write_all(&chunk).is_err() {
-                return HttpResponse::InternalServerError().json(ErrorResponse {
+                return HttpResponse::InternalServerError().json(UploadResponse {
                     success: false,
-                    message: "Failed to write file".to_string(),
-                    errors: None,
+                    url: None,
+                    message: Some("Gagal menulis file".to_string()),
                 });
             }
         }
 
         let url = format!("/uploads/products/{}", unique_filename);
-        return HttpResponse::Ok().json(serde_json::json!({
-            "success": true,
-            "url": url
-        }));
+        return HttpResponse::Ok().json(UploadResponse {
+            success: true,
+            url: Some(url),
+            message: None,
+        });
     }
 
-    HttpResponse::BadRequest().json(ErrorResponse {
+    HttpResponse::BadRequest().json(UploadResponse {
         success: false,
-        message: "No file found".to_string(),
-        errors: None,
+        url: None,
+        message: Some("Tidak ada file yang ditemukan".to_string()),
     })
 }
 
@@ -412,13 +512,24 @@ pub async fn get_products(
     pool: web::Data<sqlx::PgPool>,
     query: web::Query<ProductsQuery>,
 ) -> impl Responder {
+    // Validate price range
+    if let (Some(min), Some(max)) = (query.min_price, query.max_price) {
+        if min > max {
+            return HttpResponse::BadRequest().json(ErrorResponse {
+                success: false,
+                message: "Harga minimum tidak boleh lebih besar dari harga maksimum".to_string(),
+                errors: None,
+            });
+        }
+    }
+
     let filters = ProductFilters {
         animal_type: query.r#type.clone(),
         min_price: query.min_price,
         max_price: query.max_price,
         location: query.location.clone(),
         search: query.search.clone(),
-        limit: query.limit.unwrap_or(12),
+        limit: query.limit.unwrap_or(12).min(100), // Max 100 per page
         offset: query.offset.unwrap_or(0),
     };
 
@@ -439,9 +550,9 @@ pub async fn get_products(
                 .collect();
             HttpResponse::Ok().json(response)
         }
-        Err(e) => HttpResponse::InternalServerError().json(ErrorResponse {
+        Err(_) => HttpResponse::InternalServerError().json(ErrorResponse {
             success: false,
-            message: format!("Failed to fetch products: {}", e),
+            message: "Gagal mengambil daftar produk".to_string(),
             errors: None,
         }),
     }

@@ -8,9 +8,12 @@ mod handlers;
 mod db;
 mod middleware;
 mod services;
+mod validators;
+mod errors;
 
 use handlers::{health_check, register, login, me, create_product, get_product, get_products, update_product, delete_product, get_seller_products, upload_file, get_filter_options};
 use config::AppConfig;
+use middleware::{RateLimitMiddleware, RateLimitConfig};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
@@ -45,23 +48,38 @@ async fn main() -> std::io::Result<()> {
             .wrap(Logger::default())
             // Health check
             .route("/health", web::get().to(health_check))
-            // Auth routes
-            .route("/auth/register", web::post().to(register))
-            .route("/auth/login", web::post().to(login))
-            .route("/auth/me", web::get().to(me))
-            // Filter options
+            // Auth routes (with rate limiting)
+            .service(
+                web::scope("/auth")
+                    .wrap(RateLimitMiddleware::new(RateLimitConfig::auth()))
+                    .route("/register", web::post().to(register))
+                    .route("/login", web::post().to(login))
+                    .route("/me", web::get().to(me))
+            )
+            // Filter options (public)
             .route("/options", web::get().to(get_filter_options))
-            // Product routes (public)
-            .route("/products", web::get().to(get_products))
-            .route("/products/{id}", web::get().to(get_product))
+            // Product routes (public with rate limiting)
+            .service(
+                web::scope("/products")
+                    .wrap(RateLimitMiddleware::new(RateLimitConfig::search()))
+                    .route("", web::get().to(get_products))
+                    .route("/{id}", web::get().to(get_product))
+            )
             // Product routes (seller only, protected by FromRequest)
-            .route("/products", web::post().to(create_product))
-            .route("/products/{id}", web::put().to(update_product))
-            .route("/products/{id}", web::delete().to(delete_product))
+            .service(
+                web::scope("/products")
+                    .route("", web::post().to(create_product))
+                    .route("/{id}", web::put().to(update_product))
+                    .route("/{id}", web::delete().to(delete_product))
+            )
             // Seller routes
             .route("/seller/products", web::get().to(get_seller_products))
-            // Upload route
-            .route("/upload", web::post().to(upload_file))
+            // Upload route (with rate limiting)
+            .service(
+                web::scope("/upload")
+                    .wrap(RateLimitMiddleware::new(RateLimitConfig::upload()))
+                    .route("", web::post().to(upload_file))
+            )
             // Static file serving
             .service(Files::new("/uploads", "uploads").show_files_listing())
     })

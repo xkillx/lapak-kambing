@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductService, CreateProductDto } from '../../../core/services/product.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-create-listing',
@@ -188,7 +190,9 @@ import { ProductService, CreateProductDto } from '../../../core/services/product
 export class CreateListingComponent {
   private fb = inject(FormBuilder);
   private productService = inject(ProductService);
-  router = inject(Router);
+  private router = inject(Router);
+  private toastService = inject(ToastService);
+  private loadingService = inject(LoadingService);
 
   listingForm: FormGroup;
   selectedFile: File | null = null;
@@ -219,6 +223,7 @@ export class CreateListingComponent {
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         this.errorMessage = 'Ukuran file maksimal 5MB';
+        this.toastService.error(this.errorMessage);
         return;
       }
 
@@ -226,11 +231,13 @@ export class CreateListingComponent {
       const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
       if (!validTypes.includes(file.type)) {
         this.errorMessage = 'Format file harus jpg, png, atau webp';
+        this.toastService.error(this.errorMessage);
         return;
       }
 
       this.selectedFile = file;
       this.errorMessage = null;
+      this.toastService.success('File selected successfully');
 
       // Create preview
       const reader = new FileReader();
@@ -243,11 +250,17 @@ export class CreateListingComponent {
 
   async onSubmit(): Promise<void> {
     if (this.listingForm.invalid || this.isSubmitting) {
+      // Mark all fields as touched to show validation errors
+      Object.keys(this.listingForm.controls).forEach(key => {
+        const control = this.listingForm.get(key);
+        control?.markAsTouched();
+      });
       return;
     }
 
     this.isSubmitting = true;
     this.errorMessage = null;
+    this.loadingService.show();
 
     try {
       let imageUrl: string | undefined;
@@ -255,28 +268,50 @@ export class CreateListingComponent {
       // Upload image if selected
       if (this.selectedFile) {
         this.uploadProgress = 50;
+        this.toastService.info('Uploading image...');
+
         const uploadResponse = await this.productService.uploadFile(this.selectedFile).toPromise();
 
         if (uploadResponse?.success && uploadResponse?.url) {
           imageUrl = uploadResponse.url;
           this.uploadProgress = 100;
+          this.toastService.success('Image uploaded successfully');
         } else {
           throw new Error(uploadResponse?.message || 'Upload gagal');
         }
       }
 
       // Create product
+      this.toastService.info('Creating listing...');
       const productData: CreateProductDto = {
         ...this.listingForm.value,
         image_url: imageUrl
       };
 
       await this.productService.createProduct(productData).toPromise();
+      this.toastService.success('Listing created successfully!');
       this.router.navigate(['/seller/listings']);
     } catch (error: any) {
-      this.errorMessage = error.message || 'Terjadi kesalahan. Silakan coba lagi.';
+      console.error('Error creating listing:', error);
+
+      // Handle different error types
+      if (error.status === 401) {
+        this.errorMessage = 'Unauthorized. Please login again.';
+      } else if (error.status === 403) {
+        this.errorMessage = 'You do not have permission to create listings.';
+      } else if (error.status === 400) {
+        this.errorMessage = error.error?.message || 'Invalid input data. Please check your form.';
+      } else if (error.status === 0) {
+        this.errorMessage = 'Network error. Please check your connection.';
+      } else {
+        this.errorMessage = error.error?.message || 'Failed to create listing. Please try again.';
+      }
+
+      this.toastService.error(this.errorMessage);
       this.isSubmitting = false;
       this.uploadProgress = 0;
+    } finally {
+      this.loadingService.hide();
     }
   }
 }
