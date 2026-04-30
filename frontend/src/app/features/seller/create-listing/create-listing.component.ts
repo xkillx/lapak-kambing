@@ -190,7 +190,7 @@ import { LoadingService } from '../../../core/services/loading.service';
 export class CreateListingComponent {
   private fb = inject(FormBuilder);
   private productService = inject(ProductService);
-  private router = inject(Router);
+  router = inject(Router);
   private toastService = inject(ToastService);
   private loadingService = inject(LoadingService);
 
@@ -307,7 +307,7 @@ export class CreateListingComponent {
         this.errorMessage = error.error?.message || 'Failed to create listing. Please try again.';
       }
 
-      this.toastService.error(this.errorMessage);
+      this.toastService.error(this.errorMessage || 'Failed to create listing. Please try again.');
       this.isSubmitting = false;
       this.uploadProgress = 0;
     } finally {

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService, RegisterRequest } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -276,15 +276,15 @@ export class RegisterComponent {
 
   // Password strength helpers
   get hasUpperCase(): boolean {
-    return this.passwordField.value?.[a] >= 'A' && this.passwordField.value?.[a] <= 'Z';
+    return this.passwordField.value ? /[A-Z]/.test(this.passwordField.value) : false;
   }
 
   get hasLowerCase(): boolean {
-    return this.passwordField.value?.[a] >= 'a' && this.passwordField.value?.[a] <= 'z';
+    return this.passwordField.value ? /[a-z]/.test(this.passwordField.value) : false;
   }
 
   get hasDigit(): boolean {
-    return /\d/.test(this.passwordField.value || '');
+    return this.passwordField.value ? /\d/.test(this.passwordField.value) : false;
   }
 
   // Custom validator for password matching
