@@ -32,12 +32,9 @@ export interface Product {
         />
 
         <!-- Animal Type Badge -->
-        <div
-          class="absolute top-4 right-4 bg-primary-container/90 backdrop-blur text-on-primary-container px-3 py-1 rounded-full"
-        >
-          <span class="text-[10px] font-bold uppercase tracking-widest">
-            {{ product.animal_type }}
-          </span>
+        <div class="absolute top-4 right-4 glass-badge px-3 py-1 rounded-full">
+          <span class="text-[10px] font-bold uppercase tracking-widest material-symbols-filled mr-2">verified</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest">{{ product.animal_type }}</span>
         </div>
       </div>
 
@@ -58,10 +55,10 @@ export interface Product {
 
         <!-- Price -->
         <div class="flex items-baseline gap-2 mb-6">
-          <span class="text-2xl font-black text-primary">
+          <span class="text-display-sm font-black text-primary">
             {{ formatPrice(product.price) }}
           </span>
-          <span class="text-xs text-on-surface-variant">/ ekor</span>
+          <span class="text-label-md text-on-surface-variant">/ ekor</span>
         </div>
 
         <!-- Quick Stats -->

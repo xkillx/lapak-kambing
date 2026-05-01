@@ -21,30 +21,30 @@ import { ProductCardComponent } from '../../components/product-card/product-card
   template: `
     <div class="min-h-screen bg-surface">
       <!-- Hero Section -->
-      <section class="relative w-full min-h-[614px] flex items-center overflow-hidden">
+      <section class="relative w-full min-h-[640px] flex items-center overflow-hidden">
         <!-- Background Image with Overlay -->
         <div class="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=1600&h=900&fit=crop"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8CTn-HPzxgvM9rvjBLgkZTpNf6clH5j2pU7qPI20s8zA3SibY5Agg2My8YCcwMar8CqSnaQyxVKYSn6qXKrmt5NTZSg-EmjL3LtLLDqc7ZddqNiO3fu7P9GCb-o_N7cw8MuLp06DcjN3rsxkTlgz3GvUY9wbvzDXqXtxHIwu9rKq95BLZcAoKw3Wu3ClB-5MvUcVBtaQUe1BosrKsxWMMybV-n3scFPAharufWUg3YfCG7JHr6MwEMp_MNE1Z_YNZWAp0J-NVKabB"
             alt="Wide shot of healthy white goats grazing in a lush green mountain pasture"
-            class="w-full h-full object-cover"
+            class="w-full h-full object-cover object-right"
           />
-          <div class="absolute inset-0 bg-gradient-to-r from-surface/95 via-surface/60 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-surface/80 via-surface/40 to-transparent"></div>
         </div>
 
         <!-- Hero Content -->
-        <div class="relative z-10 max-w-screen-2xl mx-auto px-4 md:px-8 w-full">
-          <div class="max-w-2xl">
+        <div class="relative z-10 max-w-screen-2xl mx-auto px-8 md:px-16 w-full">
+          <div class="max-w-3xl">
             <span
-              class="inline-block px-4 py-1 rounded-full bg-tertiary-container text-on-tertiary-container text-label-sm font-bold mb-4 tracking-wider uppercase"
+              class="inline-block px-4 py-1 rounded-full glass-badge text-label-sm font-bold mb-4 tracking-wider uppercase"
             >
               The Digital Agrarian
             </span>
-            <h1 class="display-lg text-primary leading-[1.1] tracking-tight mb-6 font-headline">
+            <h1 class="text-6xl md:text-7xl font-extrabold text-primary leading-[1.02] tracking-[-2%] mb-6 font-headline">
               Cari Hewan Kurban<br />
               Terbaik & Terpercaya
             </h1>
-            <p class="body-lg text-on-surface-variant max-w-lg mb-8 leading-relaxed">
+            <p class="text-lg text-on-surface-variant max-w-lg mb-8 leading-relaxed">
               Kami memfasilitasi transaksi aman untuk kebutuhan ibadah Anda dengan standar kesehatan
               livestock tertinggi dan transparansi harga.
             </p>

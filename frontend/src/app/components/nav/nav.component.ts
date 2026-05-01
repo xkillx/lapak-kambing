@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <nav class="bg-surface sticky top-0 z-50 transition-colors duration-300 border-b border-outline-variant/10">
+    <nav class="bg-surface sticky top-0 z-50 transition-colors duration-300">
       <div class="flex justify-between items-center w-full px-4 md:px-8 py-4 max-w-screen-2xl mx-auto">
         <!-- Logo -->
         <a
