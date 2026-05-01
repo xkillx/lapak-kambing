@@ -17,6 +17,11 @@ frontend/pnpm-lock.yaml
 .env
 .env.local
 .env.*.local
+.env.prod
+deploy/.env.prod
+deploy/ssl/*.pem
+!deploy/ssl/.gitignore
+!deploy/ssl/README.md
 
 # IDE
 .idea/
@@ -53,3 +58,12 @@ frontend/coverage/
 *.bak
 .cache/
 md-files/
+
+# Documentation
+docs/
+
+# Deployment
+deploy/
+
+# Scripts
+scripts/
