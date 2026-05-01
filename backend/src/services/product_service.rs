@@ -343,13 +343,13 @@ impl ProductService {
         }
 
         if let Some(min_price) = filters.min_price {
-            query.push_str(&format!(" AND p.price >= ${}", param_index));
+            query.push_str(&format!(" AND p.price >= ${}::numeric", param_index));
             params.push(min_price.to_string());
             param_index += 1;
         }
 
         if let Some(max_price) = filters.max_price {
-            query.push_str(&format!(" AND p.price <= ${}", param_index));
+            query.push_str(&format!(" AND p.price <= ${}::numeric", param_index));
             params.push(max_price.to_string());
             param_index += 1;
         }
@@ -368,7 +368,7 @@ impl ProductService {
         }
 
         query.push_str(" ORDER BY p.created_at DESC");
-        query.push_str(&format!(" LIMIT ${} OFFSET ${}", param_index, param_index + 1));
+        query.push_str(&format!(" LIMIT ${}::int OFFSET ${}::int", param_index, param_index + 1));
 
         let mut query_builder = sqlx::query(&query);
 
@@ -376,8 +376,8 @@ impl ProductService {
             query_builder = query_builder.bind(param);
         }
 
-        query_builder = query_builder.bind(filters.limit);
-        query_builder = query_builder.bind(filters.offset);
+        query_builder = query_builder.bind(filters.limit.to_string());
+        query_builder = query_builder.bind(filters.offset.to_string());
 
         let rows = query_builder.fetch_all(pool).await?;
 

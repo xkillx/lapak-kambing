@@ -1,4 +1,5 @@
 use actix_web::{web, App, HttpServer, middleware::Logger};
+use actix_cors::Cors;
 use actix_files::Files;
 use std::env;
 
@@ -44,6 +45,14 @@ async fn main() -> std::io::Result<()> {
             .app_data(web::Data::new(pool.clone()))
             .app_data(web::Data::new(config.clone()))
             .app_data(web::Data::new(config.jwt_secret.clone()))
+            // CORS middleware
+            .wrap(
+                Cors::permissive()
+                    .allow_any_origin()
+                    .allow_any_method()
+                    .allow_any_header()
+                    .expose_any_header()
+            )
             // Logger middleware
             .wrap(Logger::default())
             // Health check

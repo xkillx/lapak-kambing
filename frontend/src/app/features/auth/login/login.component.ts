@@ -10,11 +10,21 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-surface py-12 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-md w-full space-y-8">
+    <div class="min-h-screen relative flex items-center justify-center bg-surface py-12 px-4 sm:px-6 lg:px-8">
+      <!-- Subtle background image for editorial context -->
+      <div class="absolute inset-0 z-0">
+        <img
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8CTn-HPzxgvM9rvjBLgkZTpNf6clH5j2pU7qPI20s8zA3SibY5Agg2My8YCcwMar8CqSnaQyxVKYSn6qXKrmt5NTZSg-EmjL3LtLLDqc7ZddqNiO3fu7P9GCb-o_N7cw8MuLp06DcjN3rsxkTlgz3GvUY9wbvzDXqXtxHIwu9rKq95BLZcAoKw3Wu3ClB-5MvUcVBtaQUe1BosrKsxWMMybV-n3scFPAharufWUg3YfCG7JHr6MwEMp_MNE1Z_YNZWAp0J-NVKabB"
+          alt="pastoral background"
+          class="w-full h-full object-cover object-right opacity-25"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-surface/98 via-surface/92 to-surface/80"></div>
+      </div>
+
+      <div class="relative z-10 max-w-lg w-full space-y-8">
         <!-- Header -->
         <div class="text-center space-y-3">
-          <h2 class="display-sm text-primary font-headline tracking-tight">
+          <h2 class="text-4xl md:text-5xl font-extrabold text-primary font-headline tracking-tight">
             Selamat Datang Kembali
           </h2>
           <p class="body-md text-on-surface-variant">
@@ -23,7 +33,7 @@ import { ToastService } from '../../../core/services/toast.service';
         </div>
 
         <form class="mt-8 space-y-6" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-          <div class="bg-surface-container-lowest rounded-2xl p-8 editorial-shadow space-y-5">
+          <div class="glass-card bg-surface/90 rounded-2xl p-8 editorial-shadow-lg space-y-6">
             <!-- Email -->
             <div>
               <label for="email" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
@@ -33,7 +43,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 id="email"
                 type="email"
                 formControlName="email"
-                class="input-minimal"
+                class="input-minimal w-full"
                 [class.input-error]="emailField.invalid && emailField.touched"
                 placeholder="nama@email.com"
                 [disabled]="isLoading"
@@ -49,7 +59,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 id="password"
                 type="password"
                 formControlName="password"
-                class="input-minimal"
+                class="input-minimal w-full"
                 [class.input-error]="passwordField.invalid && passwordField.touched"
                 placeholder="Kata sandi Anda"
                 [disabled]="isLoading"
@@ -161,7 +171,12 @@ export class LoginComponent {
       next: (response) => {
         if (response.success) {
           this.toastService.success('Login successful!');
-          this.router.navigate(['/dashboard']);
+          const role = response.data?.user?.role;
+          if (role === 'seller') {
+            this.router.navigate(['/seller/listings']);
+          } else {
+            this.router.navigate(['/marketplace']);
+          }
         }
       },
       error: (error: any) => {

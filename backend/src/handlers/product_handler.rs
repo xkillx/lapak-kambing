@@ -550,11 +550,14 @@ pub async fn get_products(
                 .collect();
             HttpResponse::Ok().json(response)
         }
-        Err(_) => HttpResponse::InternalServerError().json(ErrorResponse {
-            success: false,
-            message: "Gagal mengambil daftar produk".to_string(),
-            errors: None,
-        }),
+        Err(e) => {
+            eprintln!("Error fetching products: {:?}", e);
+            HttpResponse::InternalServerError().json(ErrorResponse {
+                success: false,
+                message: format!("Gagal mengambil daftar produk: {}", e),
+                errors: None,
+            })
+        }
     }
 }
 

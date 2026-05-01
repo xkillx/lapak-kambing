@@ -61,6 +61,11 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.authService.currentUser$.subscribe((user: { id: string; email: string; role: string; name?: string } | null) => {
       this.currentUser = user;
+      if (user?.role === 'seller') {
+        this.router.navigate(['/seller/listings']);
+      } else if (user?.role === 'buyer') {
+        this.router.navigate(['/marketplace']);
+      }
     });
   }
 

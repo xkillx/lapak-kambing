@@ -109,7 +109,7 @@ impl AuthService {
 
         // Fetch the created user
         let user = sqlx::query_as::<_, User>(
-            "SELECT id, email, role, name, created_at, updated_at FROM users WHERE id = $1"
+            "SELECT id, email, role, name, phone, created_at, updated_at FROM users WHERE id = $1"
         )
         .bind(user_id)
         .fetch_one(&self.pool)
@@ -133,7 +133,7 @@ impl AuthService {
     pub async fn login(&self, req: LoginRequest) -> Result<AuthResponse> {
         // Find user by email
         let user = sqlx::query_as::<_, User>(
-            "SELECT id, email, role, name, created_at, updated_at FROM users WHERE email = $1"
+            "SELECT id, email, role, name, phone, created_at, updated_at FROM users WHERE email = $1"
         )
         .bind(&req.email)
         .fetch_optional(&self.pool)
@@ -171,7 +171,7 @@ impl AuthService {
     // Get user by ID
     pub async fn get_user_by_id(&self, user_id: Uuid) -> Result<User> {
         let user = sqlx::query_as::<_, User>(
-            "SELECT id, email, role, name, created_at, updated_at FROM users WHERE id = $1"
+            "SELECT id, email, role, name, phone, created_at, updated_at FROM users WHERE id = $1"
         )
         .bind(user_id)
         .fetch_optional(&self.pool)

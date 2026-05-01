@@ -10,11 +10,21 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-surface py-12 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-md w-full space-y-8">
+    <div class="min-h-screen relative flex items-center justify-center bg-surface py-12 px-4 sm:px-6 lg:px-8">
+      <!-- Subtle background image for editorial context -->
+      <div class="absolute inset-0 z-0">
+        <img
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6niAwU0GFNAQunBhYVyOCkyz4KEg2e68JUjnV_brl2eG_w7bSDnrG6LEE5X-1SJd1xOzEeHTOsEXszNj0WmxJJgaQbp2PK5HdRRh2yhHftN4MEvJpw1jpN5t92rAjsWVNrwoWunN8Hx2rg9giPma6fUOYnnMDZnrAnJRpBuG7hFe3nY_72sKm1WPjFkzd4Kz5NZ87v6uSDpT4thj6BBJxGYnjbiGU-aUfVHXM3rYnX5Cfvw4RCkvljLINYKJnpyWGgQF2IripY6Y"
+          alt="pastoral background"
+          class="w-full h-full object-cover object-right opacity-25"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-surface/98 via-surface/92 to-surface/80"></div>
+      </div>
+
+      <div class="relative z-10 max-w-lg w-full space-y-8">
         <!-- Header -->
         <div class="text-center space-y-3">
-          <h2 class="display-sm text-primary font-headline tracking-tight">
+          <h2 class="text-4xl md:text-5xl font-extrabold text-primary font-headline tracking-tight">
             Bergabung Bersama Kami
           </h2>
           <p class="body-md text-on-surface-variant">
@@ -23,7 +33,7 @@ import { ToastService } from '../../../core/services/toast.service';
         </div>
 
         <form class="mt-8 space-y-6" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-          <div class="bg-surface-container-lowest rounded-2xl p-8 editorial-shadow space-y-5">
+          <div class="glass-card bg-surface/90 rounded-2xl p-8 editorial-shadow-lg space-y-6">
             <!-- Name -->
             <div>
               <label for="name" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
@@ -33,7 +43,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 id="name"
                 type="text"
                 formControlName="name"
-                class="input-minimal"
+                class="input-minimal w-full"
                 placeholder="Nama Anda"
               />
             </div>
@@ -47,7 +57,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 id="email"
                 type="email"
                 formControlName="email"
-                class="input-minimal"
+                class="input-minimal w-full"
                 [class.input-error]="emailField.invalid && emailField.touched"
                 placeholder="nama@email.com"
               />
@@ -71,7 +81,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 id="password"
                 type="password"
                 formControlName="password"
-                class="input-minimal"
+                class="input-minimal w-full"
                 [class.input-error]="passwordField.invalid && passwordField.touched"
                 placeholder="Minimal 8 karakter"
               />
@@ -161,7 +171,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 id="confirmPassword"
                 type="password"
                 formControlName="confirmPassword"
-                class="input-minimal"
+                class="input-minimal w-full"
                 [class.input-error]="confirmPasswordField.invalid && confirmPasswordField.touched"
                 placeholder="Ulangi kata sandi"
               />
@@ -184,7 +194,7 @@ import { ToastService } from '../../../core/services/toast.service';
               <select
                 id="role"
                 formControlName="role"
-                class="input-minimal"
+                class="input-minimal w-full"
                 [class.input-error]="roleField.invalid && roleField.touched"
               >
                 <option value="">Pilih peran</option>
@@ -350,9 +360,14 @@ export class RegisterComponent {
     this.authService.register(registerData).subscribe({
       next: (response) => {
         if (response.success) {
-          this.toastService.success('Registration successful! Redirecting to dashboard...');
+          this.toastService.success('Registration successful! Redirecting...');
           setTimeout(() => {
-            this.router.navigate(['/dashboard']);
+            const role = registerData.role;
+            if (role === 'seller') {
+              this.router.navigate(['/seller/listings']);
+            } else {
+              this.router.navigate(['/marketplace']);
+            }
           }, 1500);
         }
       },
