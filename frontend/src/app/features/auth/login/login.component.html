@@ -1,0 +1,212 @@
+<main class="min-h-screen flex flex-col lg:flex-row">
+  <!-- Image Section (Visual Anchor) -->
+  <div class="hidden lg:flex lg:w-1/2 relative bg-primary items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 z-0 scale-105">
+      <img
+        class="w-full h-full object-cover"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzgUdMXQDvDq69K7rsiXKA6jj6CkbuN0nf-QCImJZtYt-93AiAAabxxraOsw7XRGQ-r87-P9XFK66T0Sf9K630CR895fi3Yxpe-lpeWjnJAZD5O6ip6t_x1kso2Xu_ePZTDZMSnqCx356RLIVU7lJL-rgqkzqrgBkuawGHR042wc8hzReEvnHKLH6Sr1pH2d0xnv1nA0A19AfDSjGIcncWOjQGJ0xRXp4l69PrmTNnq6b8CRc3NedQimV4IAK4SjKoBIlD88aSDCvo"
+        alt="A cinematic, high-fidelity portrait of a majestic Boer goat standing in a sun-drenched pastoral field at golden hour"
+      />
+      <div class="absolute inset-0 bg-gradient-to-tr from-primary/40 to-transparent"></div>
+    </div>
+
+    <!-- Branding Overlay -->
+    <div class="relative z-10 p-16 w-full max-w-2xl">
+      <div class="glass-overlay p-12 rounded-xl">
+        <h1 class="text-display-lg text-primary font-black tracking-[-2%] leading-tight mb-4 font-headline">
+          Lapak Kambing
+        </h1>
+        <p class="text-body-lg text-on-surface font-medium leading-relaxed max-w-md font-body">
+          Facilitating sacred and significant livestock transactions through the lens of modern agrarian professional trust.
+        </p>
+        <div class="mt-12 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-primary" aria-hidden="true">verified</span>
+          </div>
+          <span class="text-label-md font-bold tracking-tight text-primary">HEALTH CERTIFIED NETWORK</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Section -->
+  <div class="w-full lg:w-1/2 flex flex-col items-center px-6 md:px-12 lg:px-24 bg-surface relative">
+    <!-- Mobile Branding -->
+    <div class="lg:hidden absolute top-8 left-8">
+      <span class="text-2xl font-black text-primary tracking-[-2%] font-headline">Lapak Kambing</span>
+    </div>
+
+    <div class="w-full max-w-md flex-1 flex flex-col justify-center">
+      <div class="mb-12">
+        <h2 class="text-4xl font-extrabold text-on-surface tracking-tight mb-3 font-headline">Welcome Back</h2>
+        <p class="text-on-surface-variant font-medium font-body">Continue your journey in the digital agrarian marketplace.</p>
+      </div>
+
+      <form class="space-y-6" [formGroup]="loginForm" (ngSubmit)="onSubmit()" [attr.aria-busy]="isLoading" novalidate>
+        <!-- Email Field -->
+        <div class="space-y-2">
+          <label class="text-sm font-semibold text-on-surface flex justify-between items-center px-1" for="email">
+            Email Address
+            <span class="material-symbols-outlined text-xs text-primary opacity-40" aria-hidden="true">alternate_email</span>
+          </label>
+          <div class="relative">
+            <input
+              class="w-full bg-surface-container-low border-0 rounded-xl px-4 py-4 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all duration-200 outline-none"
+              id="email"
+              name="email"
+              type="email"
+              formControlName="email"
+              placeholder="name@domain.com"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              [disabled]="isLoading"
+              [attr.aria-invalid]="emailField.invalid && emailField.touched"
+              [attr.aria-describedby]="emailField.invalid && emailField.touched ? 'email-error' : null"
+              required
+              autofocus
+            />
+          </div>
+          @if (emailField.invalid && emailField.touched) {
+            <p class="mt-2 text-sm text-error px-1" id="email-error">
+              @if (emailField.errors?.['required']) {
+                Email wajib diisi
+              } @else if (emailField.errors?.['email']) {
+                Masukkan email yang valid
+              }
+            </p>
+          }
+        </div>
+
+        <!-- Password Field -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center px-1">
+            <label class="text-sm font-semibold text-on-surface" for="password">Password</label>
+            <a class="text-xs font-bold text-primary hover:underline transition-all" routerLink="/forgot-password">Forgot Password?</a>
+          </div>
+          <div class="relative">
+            <input
+              class="w-full bg-surface-container-low border-0 rounded-xl px-4 py-4 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all duration-200 outline-none"
+              id="password"
+              name="password"
+              [type]="passwordInputType"
+              formControlName="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              [disabled]="isLoading"
+              [attr.aria-invalid]="passwordField.invalid && passwordField.touched"
+              [attr.aria-describedby]="passwordField.invalid && passwordField.touched ? 'password-error' : null"
+              required
+            />
+            <button
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors"
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-pressed]="isPasswordVisible"
+              [attr.aria-label]="isPasswordVisible ? 'Hide password' : 'Show password'"
+              aria-controls="password"
+            >
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">
+                {{ isPasswordVisible ? 'visibility_off' : 'visibility' }}
+              </span>
+            </button>
+          </div>
+          @if (passwordField.invalid && passwordField.touched) {
+            <p class="mt-2 text-sm text-error px-1" id="password-error">
+              Kata sandi wajib diisi
+            </p>
+          }
+        </div>
+
+        <!-- Remember Me -->
+        <label class="flex items-center gap-3 px-1 group cursor-pointer">
+          <input
+            class="w-5 h-5 rounded border-0 bg-surface-container-low text-primary focus:ring-offset-0 focus:ring-primary cursor-pointer transition-colors"
+            id="remember"
+            type="checkbox"
+            formControlName="remember"
+          />
+          <span class="text-sm font-medium text-on-surface-variant cursor-pointer group-hover:text-on-surface transition-colors font-body">
+            Keep me signed in for 30 days
+          </span>
+        </label>
+
+        <!-- Validation Errors -->
+        @if ((emailField.invalid && emailField.touched) || (passwordField.invalid && passwordField.touched)) {
+          <div class="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-3" role="alert" aria-live="polite">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">error</span>
+            <ul class="text-sm flex-1 list-disc list-inside font-body">
+              @if (emailField.invalid && emailField.touched) {
+                @if (emailField.errors?.['required']) {
+                  <li>Email wajib diisi</li>
+                } @else if (emailField.errors?.['email']) {
+                  <li>Masukkan email yang valid</li>
+                }
+              }
+              @if (passwordField.invalid && passwordField.touched) {
+                @if (passwordField.errors?.['required']) {
+                  <li>Kata sandi wajib diisi</li>
+                }
+              }
+            </ul>
+          </div>
+        }
+
+        <!-- Server Error Message -->
+        @if (errorMessage) {
+          <div class="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-3" role="alert" aria-live="assertive">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">error</span>
+            <span class="text-sm flex-1 font-body">{{ errorMessage }}</span>
+          </div>
+        }
+
+        <!-- Login Button -->
+        <div class="pt-4">
+          <button
+            type="submit"
+            [disabled]="loginForm.invalid || isLoading"
+            class="w-full bg-primary text-on-primary py-4 rounded-xl font-bold text-lg hover:bg-primary-container transition-all duration-300 active:scale-[0.98] shadow-xl shadow-primary/10 flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed font-headline"
+            [attr.aria-disabled]="loginForm.invalid || isLoading"
+          >
+            @if (isLoading) {
+              <svg class="animate-spin h-5 w-5 text-on-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Memproses...</span>
+            } @else {
+              <span>Login to Dashboard</span>
+              <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+            }
+          </button>
+        </div>
+      </form>
+
+      <!-- Social/Registration Link -->
+      <div class="mt-12 text-center">
+        <div class="relative mb-8">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-surface-container-high"></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span class="px-4 bg-surface text-on-surface-variant font-medium font-body">New to our agrarian community?</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="goToRegister()"
+          class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-surface-container-low text-on-surface font-bold rounded-full hover:bg-surface-container-high transition-all active:scale-95 font-headline"
+        >
+          Create an Account
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer Snippet -->
+    <div class="w-full text-center mt-10 pb-8">
+      <p class="text-xs text-outline font-medium tracking-wide font-body">
+        © {{ currentYear }} Lapak Kambing. The Digital Agrarian.
+      </p>
+    </div>
+  </div>
+</main>

@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-nav',
@@ -158,9 +159,10 @@ import { AuthService } from '../../core/services/auth.service';
   `,
   styles: []
 })
-export class NavComponent {
+export class NavComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private authService = inject(AuthService);
+  private destroy$ = new Subject<void>();
 
   mobileMenuOpen = false;
   isLoggedIn = false;
@@ -169,20 +171,34 @@ export class NavComponent {
 
   ngOnInit(): void {
     this.checkAuthStatus();
+
+    this.authService.currentUser$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((user) => {
+        this.isLoggedIn = !!user || this.authService.isAuthenticated();
+        this.userEmail = user?.email || '';
+        this.isSeller = user?.role === 'seller';
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   checkAuthStatus(): void {
-    const token = localStorage.getItem('auth_token');
-    if (token) {
-      this.isLoggedIn = true;
-      this.userEmail = this.authService.getUserEmail() || '';
-      this.isSeller = this.authService.getUserRole() === 'seller';
-    }
+    const token = this.authService.getToken();
+    this.isLoggedIn = !!token;
+    this.userEmail = this.authService.getUserEmail() || '';
+    this.isSeller = this.authService.getUserRole() === 'seller';
   }
 
   logout(): void {
-    localStorage.removeItem('auth_token');
     this.authService.logout();
+    this.isLoggedIn = false;
+    this.userEmail = '';
+    this.isSeller = false;
+    this.mobileMenuOpen = false;
     this.router.navigate(['/login']);
   }
 }

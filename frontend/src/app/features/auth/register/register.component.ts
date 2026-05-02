@@ -10,242 +10,230 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="min-h-screen relative flex items-center justify-center bg-surface py-12 px-4 sm:px-6 lg:px-8">
-      <!-- Subtle background image for editorial context -->
-      <div class="absolute inset-0 z-0">
-        <img
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6niAwU0GFNAQunBhYVyOCkyz4KEg2e68JUjnV_brl2eG_w7bSDnrG6LEE5X-1SJd1xOzEeHTOsEXszNj0WmxJJgaQbp2PK5HdRRh2yhHftN4MEvJpw1jpN5t92rAjsWVNrwoWunN8Hx2rg9giPma6fUOYnnMDZnrAnJRpBuG7hFe3nY_72sKm1WPjFkzd4Kz5NZ87v6uSDpT4thj6BBJxGYnjbiGU-aUfVHXM3rYnX5Cfvw4RCkvljLINYKJnpyWGgQF2IripY6Y"
-          alt="pastoral background"
-          class="w-full h-full object-cover object-right opacity-25"
-        />
-        <div class="absolute inset-0 bg-gradient-to-r from-surface/98 via-surface/92 to-surface/80"></div>
-      </div>
-
-      <div class="relative z-10 max-w-lg w-full space-y-8">
-        <!-- Header -->
-        <div class="text-center space-y-3">
-          <h2 class="text-4xl md:text-5xl font-extrabold text-primary font-headline tracking-tight">
-            Bergabung Bersama Kami
-          </h2>
-          <p class="body-md text-on-surface-variant">
-            Platform digital untuk peternak hewan kurban terpercaya
-          </p>
+    <main class="min-h-screen flex">
+      <!-- Left Side: Visual/Editorial Section -->
+      <section class="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-primary items-center justify-center p-16">
+        <div class="absolute inset-0 z-0">
+          <img
+            class="w-full h-full object-cover opacity-60 mix-blend-overlay"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuD562vtOgwU8VNDyAII4uoIu3wk-B-_1QjutE_mNf3raaTvrNO-C-rPOoXWlrFNOnLkPTiPooVxC02WghVS4uYXgv47ckHTdaqF_EIDJy6PUouk2wOQBIWSD9s0-heId-Y_Us6JZFJx9UYIWi6W4j-SclKK9v7ql38H0SzjlmZU9zehyWQDysgK0_xn5SRvk7SaQaPMbckqruZOhydBfgsy43wdMWPXvLUKbJZHokft3xHqeEQ7LauU8vIxlLpfN4DdiLQlfw--pF4c"
+            alt="A high-fidelity editorial photograph of a majestic Boer goat standing proudly in a lush, rolling green pasture at dawn"
+          />
         </div>
 
-        <form class="mt-8 space-y-6" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-          <div class="glass-card bg-surface/90 rounded-2xl p-8 editorial-shadow-lg space-y-6">
-            <!-- Name -->
-            <div>
-              <label for="name" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
-                Nama Lengkap
-              </label>
-              <input
-                id="name"
-                type="text"
-                formControlName="name"
-                class="input-minimal w-full"
-                placeholder="Nama Anda"
-              />
+        <!-- Glassmorphism Editorial Card -->
+        <div class="relative z-10 max-w-md w-full bg-surface/10 backdrop-blur-2xl rounded-xl p-10 border border-white/10">
+          <h1 class="font-headline font-black text-white text-5xl tracking-tight mb-6 leading-none">
+            Lapak Kambing
+          </h1>
+          <p class="text-white/90 text-lg leading-relaxed font-body mb-8">
+            Join the premium digital marketplace for livestock. We facilitate high-stakes transactions with agrarian soul and digital precision.
+          </p>
+          <div class="flex items-center gap-4">
+            <div class="flex -space-x-3">
+              <div class="w-10 h-10 rounded-full border-2 border-primary bg-secondary-container"></div>
+              <div class="w-10 h-10 rounded-full border-2 border-primary bg-tertiary-container"></div>
+              <div class="w-10 h-10 rounded-full border-2 border-primary bg-primary-container"></div>
             </div>
+            <span class="text-white/80 text-sm font-medium font-body">Trusted by 5,000+ breeders</span>
+          </div>
+        </div>
+      </section>
 
-            <!-- Email -->
-            <div>
-              <label for="email" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
-                Email <span class="text-error">*</span>
-              </label>
-              <input
-                id="email"
-                type="email"
-                formControlName="email"
-                class="input-minimal w-full"
-                [class.input-error]="emailField.invalid && emailField.touched"
-                placeholder="nama@email.com"
-              />
-              @if (emailField.invalid && emailField.touched) {
-                <p class="mt-2 text-sm text-error">
-                  @if (emailField.errors?.['required']) {
-                    Email wajib diisi
-                  } @else if (emailField.errors?.['email']) {
-                    Masukkan email yang valid
-                  }
-                </p>
-              }
-            </div>
+      <!-- Right Side: Registration Form -->
+      <main class="w-full lg:w-1/2 flex flex-col items-center justify-center p-6 md:p-12 lg:p-20 bg-surface relative">
+        <!-- Mobile Branding -->
+        <div class="lg:hidden absolute top-8 left-8">
+          <span class="text-2xl font-black text-primary tracking-[-2%] font-headline">Lapak Kambing</span>
+        </div>
 
-            <!-- Password -->
-            <div>
-              <label for="password" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
-                Kata Sandi <span class="text-error">*</span>
-              </label>
-              <input
-                id="password"
-                type="password"
-                formControlName="password"
-                class="input-minimal w-full"
-                [class.input-error]="passwordField.invalid && passwordField.touched"
-                placeholder="Minimal 8 karakter"
-              />
-              @if (passwordField.invalid && passwordField.touched) {
-                <p class="mt-2 text-sm text-error">
-                  @if (passwordField.errors?.['required']) {
-                    Kata sandi wajib diisi
-                  } @else if (passwordField.errors?.['minlength']) {
-                    Minimal 8 karakter
-                  }
-                </p>
-              }
+        <div class="w-full max-w-md space-y-8">
+          <!-- Header -->
+          <header class="text-left">
+            <h2 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight mb-2">Create Account</h2>
+            <p class="text-on-surface-variant font-body leading-relaxed">Enter your details to start trading livestock professionally.</p>
+          </header>
 
-              <!-- Password strength indicator -->
-              @if (passwordField.value && passwordField.value.length >= 8) {
-                <div class="mt-3">
-                  <div class="flex gap-1">
-                    <div class="h-1.5 flex-1 rounded-lg"
-                      [ngClass]="{
-                        'bg-error': passwordStrength < 2,
-                        'bg-soil-light': passwordStrength >= 2 && passwordStrength < 4,
-                        'bg-tertiary': passwordStrength >= 4
-                      }">
-                    </div>
-                    <div class="h-1.5 flex-1 rounded-lg"
-                      [ngClass]="{
-                        'bg-surface-container-high': passwordStrength < 2,
-                        'bg-error': passwordStrength >= 2 && passwordStrength < 4,
-                        'bg-tertiary': passwordStrength >= 4
-                      }">
-                    </div>
-                    <div class="h-1.5 flex-1 rounded-lg"
-                      [ngClass]="{
-                        'bg-surface-container-high': passwordStrength < 4,
-                        'bg-tertiary': passwordStrength >= 4
-                      }">
-                    </div>
-                  </div>
-                  <p class="mt-2 text-label-sm font-bold"
-                    [ngClass]="{
-                      'text-error': passwordStrength < 2,
-                      'text-soil-dark': passwordStrength >= 2 && passwordStrength < 4,
-                      'text-tertiary': passwordStrength >= 4
-                    }">
-                    {{ passwordStrengthText }}
-                  </p>
-                </div>
-              }
-
-              <!-- Password requirements -->
-              @if (passwordField.value && passwordField.value.length > 0) {
-                <div class="mt-3 text-body-sm space-y-2">
-                  <p [ngClass]="passwordField.value?.length >= 8 ? 'text-tertiary' : 'text-on-surface-variant'">
-                    <span class="material-symbols-outlined text-sm align-middle">
-                      {{ passwordField.value?.length >= 8 ? 'check_circle' : 'radio_button_unchecked' }}
-                    </span>
-                    Minimal 8 karakter
-                  </p>
-                  <p [ngClass]="hasUpperCase ? 'text-tertiary' : 'text-on-surface-variant'">
-                    <span class="material-symbols-outlined text-sm align-middle">
-                      {{ hasUpperCase ? 'check_circle' : 'radio_button_unchecked' }}
-                    </span>
-                    Satu huruf kapital
-                  </p>
-                  <p [ngClass]="hasLowerCase ? 'text-tertiary' : 'text-on-surface-variant'">
-                    <span class="material-symbols-outlined text-sm align-middle">
-                      {{ hasLowerCase ? 'check_circle' : 'radio_button_unchecked' }}
-                    </span>
-                    Satu huruf kecil
-                  </p>
-                  <p [ngClass]="hasDigit ? 'text-tertiary' : 'text-on-surface-variant'">
-                    <span class="material-symbols-outlined text-sm align-middle">
-                      {{ hasDigit ? 'check_circle' : 'radio_button_unchecked' }}
-                    </span>
-                    Satu angka
-                  </p>
-                </div>
-              }
-            </div>
-
-            <!-- Confirm Password -->
-            <div>
-              <label for="confirmPassword" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
-                Konfirmasi Kata Sandi <span class="text-error">*</span>
-              </label>
-              <input
-                id="confirmPassword"
-                type="password"
-                formControlName="confirmPassword"
-                class="input-minimal w-full"
-                [class.input-error]="confirmPasswordField.invalid && confirmPasswordField.touched"
-                placeholder="Ulangi kata sandi"
-              />
-              @if (confirmPasswordField.invalid && confirmPasswordField.touched) {
-                <p class="mt-2 text-sm text-error">
-                  @if (confirmPasswordField.errors?.['required']) {
-                    Konfirmasi kata sandi wajib diisi
-                  } @else if (confirmPasswordField.errors?.['mismatch']) {
-                    Kata sandi tidak cocok
-                  }
-                </p>
-              }
-            </div>
-
-            <!-- Role -->
-            <div>
-              <label for="role" class="block text-label-md font-bold text-on-surface mb-2 uppercase tracking-widest">
-                Daftar Sebagai <span class="text-error">*</span>
-              </label>
-              <select
-                id="role"
-                formControlName="role"
-                class="input-minimal w-full"
-                [class.input-error]="roleField.invalid && roleField.touched"
-              >
-                <option value="">Pilih peran</option>
-                <option value="buyer">Pembeli</option>
-                <option value="seller">Penjual</option>
-              </select>
+          <form class="space-y-6" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <!-- Role Selection (Organic UI) -->
+            <div class="space-y-3">
+              <label class="text-xs font-bold uppercase tracking-widest text-outline font-body">I want to join as a</label>
+              <div class="grid grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  (click)="selectRole('buyer')"
+                  [ngClass]="roleField.value === 'buyer'
+                    ? 'flex items-center justify-center gap-3 py-4 px-6 rounded-xl bg-surface-container-high border-2 border-primary text-primary transition-all duration-200'
+                    : 'flex items-center justify-center gap-3 py-4 px-6 rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all duration-200'"
+                >
+                  <span class="material-symbols-outlined">shopping_cart</span>
+                  <span class="font-bold font-headline">Buyer</span>
+                </button>
+                <button
+                  type="button"
+                  (click)="selectRole('seller')"
+                  [ngClass]="roleField.value === 'seller'
+                    ? 'flex items-center justify-center gap-3 py-4 px-6 rounded-xl bg-surface-container-high border-2 border-primary text-primary transition-all duration-200'
+                    : 'flex items-center justify-center gap-3 py-4 px-6 rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all duration-200'"
+                >
+                  <span class="material-symbols-outlined">storefront</span>
+                  <span class="font-bold font-headline">Seller</span>
+                </button>
+              </div>
               @if (roleField.invalid && roleField.touched) {
-                <p class="mt-2 text-sm text-error">
+                <p class="mt-2 text-sm text-error font-body">
                   Pilih peran Anda
                 </p>
               }
             </div>
-          </div>
 
-          <!-- Error Message -->
-          @if (errorMessage) {
-            <div class="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-3">
-              <span class="material-symbols-outlined text-xl">error</span>
-              <span class="text-sm flex-1">{{ errorMessage }}</span>
+            <!-- Input Groups -->
+            <div class="space-y-4">
+              <!-- Full Name -->
+              <div class="space-y-1">
+                <div class="relative group">
+                  <input
+                    class="w-full bg-surface-container-low border-none rounded-xl px-4 py-4 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all outline-none font-body"
+                    type="text"
+                    formControlName="name"
+                    placeholder="Full Name"
+                  />
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="space-y-1">
+                <div class="relative group">
+                  <input
+                    class="w-full bg-surface-container-low border-none rounded-xl px-4 py-4 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all outline-none font-body"
+                    type="email"
+                    formControlName="email"
+                    placeholder="Email Address"
+                  />
+                </div>
+                @if (emailField.invalid && emailField.touched) {
+                  <p class="mt-2 text-sm text-error font-body">
+                    @if (emailField.errors?.['required']) {
+                      Email wajib diisi
+                    } @else if (emailField.errors?.['email']) {
+                      Masukkan email yang valid
+                    }
+                  </p>
+                }
+              </div>
+
+              <!-- WhatsApp (Crucial for Platform) -->
+              <div class="space-y-1">
+                <div class="relative group flex">
+                  <span class="flex items-center justify-center bg-tertiary-container/10 px-4 rounded-l-xl text-tertiary-container">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">call</span>
+                  </span>
+                  <input
+                    class="w-full bg-surface-container-low border-none rounded-r-xl px-4 py-4 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all outline-none font-body"
+                    type="tel"
+                    placeholder="WhatsApp Number"
+                  />
+                </div>
+                <p class="text-[10px] text-tertiary-container font-medium pl-1 font-body">Required for instant livestock health certificate verification.</p>
+              </div>
+
+              <!-- Password -->
+              <div class="space-y-1">
+                <div class="relative group">
+                  <input
+                    class="w-full bg-surface-container-low border-none rounded-xl px-4 py-4 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all outline-none font-body"
+                    type="password"
+                    formControlName="password"
+                    placeholder="Create Password"
+                  />
+                </div>
+                @if (passwordField.invalid && passwordField.touched) {
+                  <p class="mt-2 text-sm text-error font-body">
+                    @if (passwordField.errors?.['required']) {
+                      Kata sandi wajib diisi
+                    } @else if (passwordField.errors?.['minlength']) {
+                      Minimal 8 karakter
+                    }
+                  </p>
+                }
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="space-y-1">
+                <div class="relative group">
+                  <input
+                    class="w-full bg-surface-container-low border-none rounded-xl px-4 py-4 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all outline-none font-body"
+                    type="password"
+                    formControlName="confirmPassword"
+                    placeholder="Confirm Password"
+                  />
+                </div>
+                @if (confirmPasswordField.invalid && confirmPasswordField.touched) {
+                  <p class="mt-2 text-sm text-error font-body">
+                    @if (confirmPasswordField.errors?.['required']) {
+                      Konfirmasi kata sandi wajib diisi
+                    } @else if (confirmPasswordField.errors?.['mismatch']) {
+                      Kata sandi tidak cocok
+                    }
+                  </p>
+                }
+              </div>
             </div>
-          }
 
-          <!-- Submit Button -->
-          <div>
-            <button
-              type="submit"
-              [disabled]="registerForm.invalid || isLoading"
-              class="w-full bg-primary text-on-primary py-4 rounded-xl font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity shadow-float disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              @if (isLoading) {
-                <svg class="animate-spin h-5 w-5 text-on-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <span>Memproses...</span>
-              } @else {
-                <span>Daftar Sekarang</span>
+            <!-- Terms & Register -->
+            <div class="space-y-6 pt-2">
+              <p class="text-xs text-on-surface-variant text-center leading-relaxed font-body">
+                By clicking Register, you agree to our <a class="text-primary font-bold hover:underline" href="#">Terms of Service</a> and our commitment to <a class="text-primary font-bold hover:underline" href="#">Ethical Trading</a>.
+              </p>
+
+              <!-- Error Message -->
+              @if (errorMessage) {
+                <div class="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-3">
+                  <span class="material-symbols-outlined text-xl">error</span>
+                  <span class="text-sm flex-1 font-body">{{ errorMessage }}</span>
+                </div>
               }
-            </button>
-          </div>
 
-          <!-- Login Link -->
-          <div class="text-center">
-            <span class="text-sm text-on-surface-variant">Sudah punya akun? </span>
-            <a routerLink="/login" class="font-bold text-primary hover:opacity-80 transition-opacity">
-              Masuk
-            </a>
-          </div>
-        </form>
+              <button
+                type="submit"
+                [disabled]="registerForm.invalid || isLoading"
+                class="w-full bg-primary text-on-primary font-headline font-bold py-5 rounded-xl shadow-lg hover:opacity-90 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                @if (isLoading) {
+                  <svg class="animate-spin h-5 w-5 text-on-primary inline mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span class="ml-2">Memproses...</span>
+                } @else {
+                  Register Account
+                }
+              </button>
+            </div>
+          </form>
+
+          <!-- Footer Links -->
+          <footer class="text-center pt-4">
+            <p class="text-on-surface-variant font-body text-sm">
+              Already a member?
+              <button
+                type="button"
+                (click)="goToLogin()"
+                class="text-primary font-bold ml-1 hover:underline"
+              >
+                Login to Portal
+              </button>
+            </p>
+          </footer>
+        </div>
+      </main>
+
+      <!-- Contextual Branding Footer (Mobile Only) -->
+      <div class="lg:hidden fixed bottom-0 left-0 w-full p-4 bg-surface/80 backdrop-blur-xl border-t border-outline-variant/10 flex justify-between items-center px-8">
+        <span class="font-headline font-black text-primary text-xl tracking-tight">Lapak Kambing</span>
+        <span class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant opacity-60 font-body">Agrarian Digital</span>
       </div>
-    </div>
+    </main>
   `,
   styles: []
 })
@@ -258,10 +246,6 @@ export class RegisterComponent {
   registerForm: FormGroup;
   isLoading = false;
   errorMessage = '';
-
-  // Password strength indicators
-  passwordStrength = 0;
-  passwordStrengthText = '';
 
   constructor() {
     this.registerForm = this.fb.group({
@@ -280,17 +264,13 @@ export class RegisterComponent {
   get confirmPasswordField() { return this.registerForm.get('confirmPassword')!; }
   get roleField() { return this.registerForm.get('role')!; }
 
-  // Password strength helpers
-  get hasUpperCase(): boolean {
-    return this.passwordField.value ? /[A-Z]/.test(this.passwordField.value) : false;
+  // Role selection handler
+  selectRole(role: string): void {
+    this.roleField.setValue(role);
   }
 
-  get hasLowerCase(): boolean {
-    return this.passwordField.value ? /[a-z]/.test(this.passwordField.value) : false;
-  }
-
-  get hasDigit(): boolean {
-    return this.passwordField.value ? /\d/.test(this.passwordField.value) : false;
+  goToLogin(): void {
+    this.router.navigate(['/login']);
   }
 
   // Custom validator for password matching
@@ -305,36 +285,6 @@ export class RegisterComponent {
 
     control.get('confirmPassword')?.setErrors(null);
     return null;
-  }
-
-  // Update password strength
-  updatePasswordStrength(): void {
-    const password = this.passwordField.value || '';
-    let strength = 0;
-
-    if (password.length >= 8) strength++;
-    if (password.length >= 12) strength++;
-    if (/[A-Z]/.test(password)) strength++;
-    if (/[a-z]/.test(password)) strength++;
-    if (/\d/.test(password)) strength++;
-    if (/[^A-Za-z0-9]/.test(password)) strength++;
-
-    this.passwordStrength = strength;
-
-    if (strength <= 2) {
-      this.passwordStrengthText = 'Weak password';
-    } else if (strength <= 4) {
-      this.passwordStrengthText = 'Moderate password';
-    } else {
-      this.passwordStrengthText = 'Strong password';
-    }
-  }
-
-  ngOnInit(): void {
-    // Watch password changes to update strength
-    this.passwordField.valueChanges.subscribe(() => {
-      this.updatePasswordStrength();
-    });
   }
 
   onSubmit(): void {
