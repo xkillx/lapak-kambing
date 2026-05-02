@@ -21,15 +21,17 @@ import { ProductCardComponent } from '../../components/product-card/product-card
   template: `
     <div class="min-h-screen bg-surface">
       <!-- Hero Section -->
-      <section class="relative w-full min-h-[640px] flex items-center overflow-hidden">
+      <section class="relative w-full min-h-[600px] flex items-center overflow-hidden">
         <!-- Background Image with Overlay -->
         <div class="absolute inset-0 z-0">
           <img
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8CTn-HPzxgvM9rvjBLgkZTpNf6clH5j2pU7qPI20s8zA3SibY5Agg2My8YCcwMar8CqSnaQyxVKYSn6qXKrmt5NTZSg-EmjL3LtLLDqc7ZddqNiO3fu7P9GCb-o_N7cw8MuLp06DcjN3rsxkTlgz3GvUY9wbvzDXqXtxHIwu9rKq95BLZcAoKw3Wu3ClB-5MvUcVBtaQUe1BosrKsxWMMybV-n3scFPAharufWUg3YfCG7JHr6MwEMp_MNE1Z_YNZWAp0J-NVKabB"
             alt="Wide shot of healthy white goats grazing in a lush green mountain pasture"
             class="w-full h-full object-cover object-right"
+            loading="eager"
+            decoding="async"
           />
-          <div class="absolute inset-0 bg-gradient-to-r from-surface/80 via-surface/40 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-surface/90 via-surface/60 to-transparent"></div>
         </div>
 
         <!-- Hero Content -->
@@ -40,11 +42,11 @@ import { ProductCardComponent } from '../../components/product-card/product-card
             >
               The Digital Agrarian
             </span>
-            <h1 class="text-6xl md:text-7xl font-extrabold text-primary leading-[1.02] tracking-[-2%] mb-6 font-headline">
+            <h1 class="text-5xl md:text-7xl font-extrabold text-primary leading-[1.02] tracking-[-2%] mb-6 font-headline">
               Cari Hewan Kurban<br />
               Terbaik & Terpercaya
             </h1>
-            <p class="text-lg text-on-surface-variant max-w-lg mb-8 leading-relaxed">
+            <p class="text-lg text-on-surface-variant max-w-xl mb-8 leading-relaxed">
               Kami memfasilitasi transaksi aman untuk kebutuhan ibadah Anda dengan standar kesehatan
               livestock tertinggi dan transparansi harga.
             </p>
@@ -57,10 +59,37 @@ import { ProductCardComponent } from '../../components/product-card/product-card
                 <span class="material-symbols-outlined">arrow_forward</span>
               </button>
               <button
-                class="bg-surface/80 backdrop-blur-xl border border-outline-variant/20 px-8 py-4 rounded-xl font-bold text-primary flex items-center gap-2 hover:bg-surface transition-all"
+                class="btn-secondary px-8 py-4 flex items-center gap-2"
               >
                 Hubungi Peternak
               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust Strip -->
+      <section class="bg-surface-container-lowest border-y border-outline-variant/20">
+        <div class="max-w-screen-2xl mx-auto px-4 md:px-8 py-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">verified</span>
+            <div>
+              <p class="text-sm font-bold text-primary">Terverifikasi & Transparan</p>
+              <p class="text-xs text-on-surface-variant">Identitas dan harga jelas.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">health_and_safety</span>
+            <div>
+              <p class="text-sm font-bold text-primary">Standar Kesehatan</p>
+              <p class="text-xs text-on-surface-variant">Seleksi kesehatan ternak.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">support_agent</span>
+            <div>
+              <p class="text-sm font-bold text-primary">Bantuan Responsif</p>
+              <p class="text-xs text-on-surface-variant">Siap bantu selama transaksi.</p>
             </div>
           </div>
         </div>
@@ -71,7 +100,7 @@ import { ProductCardComponent } from '../../components/product-card/product-card
         <div class="flex flex-col lg:flex-row gap-12">
           <!-- Sidebar Filters -->
           <aside class="w-full lg:w-72 flex-shrink-0">
-            <div class="bg-surface-container-low rounded-2xl p-6 sticky top-24 space-editorial">
+            <div class="bg-surface-container-low rounded-2xl p-6 lg:sticky lg:top-24 space-editorial">
               <h3 class="headline-lg text-primary mb-6">Filter Pencarian</h3>
 
               <!-- Animal Type Filter -->
@@ -159,12 +188,14 @@ import { ProductCardComponent } from '../../components/product-card/product-card
                   </option>
                 </select>
               </div>
-
+              <p class="text-xs text-on-surface-variant">
+                Filter diterapkan otomatis.
+              </p>
               <button
                 (click)="resetFilters()"
-                class="w-full bg-primary text-on-primary py-3 rounded-xl font-bold text-sm shadow-lg shadow-primary/10 hover:opacity-90 transition-opacity"
+                class="w-full bg-surface-container-high text-primary py-3 rounded-xl font-bold text-sm hover:bg-surface-container-highest transition-colors"
               >
-                Terapkan Filter
+                Reset Filter
               </button>
             </div>
           </aside>
@@ -172,7 +203,7 @@ import { ProductCardComponent } from '../../components/product-card/product-card
           <!-- Product Grid -->
           <section class="flex-1">
             <!-- Header -->
-            <div class="flex justify-between items-end mb-8">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
               <div>
                 <h2 class="display-md text-primary tracking-tight">Katalog Unggulan</h2>
                 <p class="text-on-surface-variant text-sm mt-1">
@@ -218,29 +249,47 @@ import { ProductCardComponent } from '../../components/product-card/product-card
             </div>
 
             <!-- Pagination -->
-            <div
+            <nav
               *ngIf="!isLoading && filteredProducts.length > itemsPerPage"
-              class="mt-12 flex justify-center gap-2"
+              class="mt-12 flex flex-col items-center gap-4"
+              aria-label="Pagination"
             >
-              <button
-                *ngFor="let page of pageNumbers"
-                (click)="goToPage(page)"
-                [class]="{
-                  'w-10 h-10 rounded-lg font-bold transition-all': true,
-                  'bg-primary text-on-primary': currentPage === page,
-                  'hover:bg-surface-container-high': currentPage !== page
-                }"
-              >
-                {{ page }}
-              </button>
-              <button
-                *ngIf="currentPage < totalPages"
-                (click)="nextPage()"
-                class="w-10 h-10 rounded-lg hover:bg-surface-container-high font-bold transition-all flex items-center justify-center"
-              >
-                <span class="material-symbols-outlined">chevron_right</span>
-              </button>
-            </div>
+              <div class="flex items-center gap-2">
+                <button
+                  (click)="goToPage(currentPage - 1)"
+                  [disabled]="currentPage === 1"
+                  class="h-10 px-3 rounded-lg border border-outline-variant/30 text-on-surface-variant font-bold transition-all
+                         hover:bg-surface-container-high disabled:opacity-40 disabled:cursor-not-allowed"
+                  aria-label="Previous page"
+                >
+                  <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+                <button
+                  *ngFor="let page of pageNumbers"
+                  (click)="goToPage(page)"
+                  [attr.aria-current]="currentPage === page ? 'page' : null"
+                  [class]="['w-10', 'h-10', 'rounded-lg', 'font-bold', 'transition-all', 'border',
+                            currentPage === page ? 'bg-primary' : '',
+                            currentPage === page ? 'text-on-primary' : '',
+                            currentPage === page ? 'border-primary' : 'border-outline-variant/30',
+                            currentPage !== page ? 'text-on-surface-variant' : ''].join(' ')"
+                >
+                  {{ page }}
+                </button>
+                <button
+                  (click)="goToPage(currentPage + 1)"
+                  [disabled]="currentPage === totalPages"
+                  class="h-10 px-3 rounded-lg border border-outline-variant/30 text-on-surface-variant font-bold transition-all
+                         hover:bg-surface-container-high disabled:opacity-40 disabled:cursor-not-allowed"
+                  aria-label="Next page"
+                >
+                  <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+              </div>
+              <p class="text-xs text-on-surface-variant">
+                Halaman {{ currentPage }} dari {{ totalPages }}
+              </p>
+            </nav>
           </section>
         </div>
       </main>

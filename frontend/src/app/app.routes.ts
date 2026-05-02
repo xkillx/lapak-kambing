@@ -5,6 +5,7 @@ import { RegisterComponent } from './features/auth/register/register.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CreateListingComponent } from './features/seller/create-listing/create-listing.component';
 import { MyListingsComponent } from './features/seller/my-listings/my-listings.component';
+import { SellerDashboardComponent } from './features/seller/seller-dashboard.component';
 import { MarketplaceComponent } from './features/marketplace/marketplace-new.component';
 import { ProductDetailComponent } from './features/product-detail/product-detail-new.component';
 
@@ -17,7 +18,7 @@ export const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   {
     path: 'seller/listings',
-    component: MyListingsComponent,
+    component: SellerDashboardComponent,
     canActivate: [sellerGuard]
   },
   {
