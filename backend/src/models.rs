@@ -22,11 +22,13 @@ pub struct Product {
     pub seller_id: Uuid,
     pub animal_type: String, // "kambing", "sapi", "domba"
     pub name: String,
+    pub breed: Option<String>,
     pub price: f64,
     pub weight_kg: f64,
     pub age_years: f64,
     pub gender: String, // "jantan", "betina"
     pub vaccine_status: Option<String>,
+    pub vaccination_complete: Option<bool>,
     pub description: Option<String>,
     pub location: String,
     pub image_url: Option<String>,

@@ -6,7 +6,6 @@ import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LoadingSpinnerComponent } from '../../components/loading-spinner/loading-spinner.component';
 import { ErrorStateComponent } from '../../components/error-state/error-state.component';
-import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -16,8 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
     CommonModule,
     RouterModule,
     LoadingSpinnerComponent,
-    ErrorStateComponent,
-    EmptyStateComponent
+    ErrorStateComponent
   ],
   template: `
     <div class="min-h-screen bg-surface pb-16" *ngIf="!isLoading && !error">

@@ -21,6 +21,8 @@ pub struct CreateProductDto {
     #[validate(custom = "crate::validators::validate_product_name")]
     pub name: String,
 
+    pub breed: Option<String>,
+
     #[validate(custom = "crate::validators::validate_non_negative")]
     pub price: f64,
 
@@ -34,6 +36,7 @@ pub struct CreateProductDto {
     pub gender: String,
 
     pub vaccine_status: Option<String>,
+    pub vaccination_complete: Option<bool>,
     pub description: Option<String>,
     pub location: String,
     pub image_url: Option<String>,
@@ -46,6 +49,8 @@ pub struct UpdateProductDto {
 
     #[validate(custom = "crate::validators::validate_product_name")]
     pub name: Option<String>,
+
+    pub breed: Option<String>,
 
     #[validate(custom = "crate::validators::validate_non_negative")]
     pub price: Option<f64>,
@@ -60,6 +65,7 @@ pub struct UpdateProductDto {
     pub gender: Option<String>,
 
     pub vaccine_status: Option<String>,
+    pub vaccination_complete: Option<bool>,
     pub description: Option<String>,
     pub location: Option<String>,
     pub image_url: Option<String>,
@@ -72,11 +78,13 @@ pub struct ProductResponse {
     pub seller_id: Uuid,
     pub animal_type: String,
     pub name: String,
+    pub breed: Option<String>,
     pub price: f64,
     pub weight_kg: f64,
     pub age_years: f64,
     pub gender: String,
     pub vaccine_status: Option<String>,
+    pub vaccination_complete: Option<bool>,
     pub description: Option<String>,
     pub location: String,
     pub image_url: Option<String>,
@@ -125,11 +133,13 @@ fn product_to_response(product: Product) -> ProductResponse {
         seller_id: product.seller_id,
         animal_type: product.animal_type,
         name: product.name,
+        breed: product.breed,
         price: product.price,
         weight_kg: product.weight_kg,
         age_years: product.age_years,
         gender: product.gender,
         vaccine_status: product.vaccine_status,
+        vaccination_complete: product.vaccination_complete,
         description: product.description,
         location: product.location,
         image_url: product.image_url,
@@ -194,11 +204,13 @@ pub async fn create_product(
         seller_id,
         animal_type: dto.animal_type.clone(),
         name: dto.name.clone(),
+        breed: dto.breed.clone(),
         price: dto.price,
         weight_kg: dto.weight_kg,
         age_years: dto.age_years,
         gender: dto.gender.clone(),
         vaccine_status: dto.vaccine_status.clone(),
+        vaccination_complete: dto.vaccination_complete,
         description: dto.description.clone(),
         location: dto.location.clone(),
         image_url: dto.image_url.clone(),
@@ -293,11 +305,13 @@ pub async fn update_product(
     let update_req = UpdateProductRequest {
         animal_type: dto.animal_type.clone(),
         name: dto.name.clone(),
+        breed: dto.breed.clone(),
         price: dto.price,
         weight_kg: dto.weight_kg,
         age_years: dto.age_years,
         gender: dto.gender.clone(),
         vaccine_status: dto.vaccine_status.clone(),
+        vaccination_complete: dto.vaccination_complete,
         description: dto.description.clone(),
         location: dto.location.clone(),
         image_url: dto.image_url.clone(),

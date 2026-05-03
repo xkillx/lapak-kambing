@@ -9,11 +9,13 @@ export interface Product {
   seller_id: string;
   animal_type: 'kambing' | 'sapi' | 'domba';
   name: string;
+  breed?: string;
   price: number;
   weight_kg: number;
   age_years: number;
   gender: 'jantan' | 'betina';
   vaccine_status?: string;
+  vaccination_complete?: boolean;
   description?: string;
   location: string;
   image_url?: string;
@@ -30,11 +32,13 @@ export interface ProductDetail extends Product {
 export interface CreateProductDto {
   animal_type: 'kambing' | 'sapi' | 'domba';
   name: string;
+  breed?: string;
   price: number;
   weight_kg: number;
   age_years: number;
   gender: 'jantan' | 'betina';
   vaccine_status?: string;
+  vaccination_complete?: boolean;
   description?: string;
   location: string;
   image_url?: string;
@@ -43,11 +47,13 @@ export interface CreateProductDto {
 export interface UpdateProductDto {
   animal_type?: 'kambing' | 'sapi' | 'domba';
   name?: string;
+  breed?: string;
   price?: number;
   weight_kg?: number;
   age_years?: number;
   gender?: 'jantan' | 'betina';
   vaccine_status?: string;
+  vaccination_complete?: boolean;
   description?: string;
   location?: string;
   image_url?: string;

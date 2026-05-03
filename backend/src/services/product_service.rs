@@ -8,11 +8,13 @@ pub struct CreateProductRequest {
     pub seller_id: Uuid,
     pub animal_type: String,
     pub name: String,
+    pub breed: Option<String>,
     pub price: f64,
     pub weight_kg: f64,
     pub age_years: f64,
     pub gender: String,
     pub vaccine_status: Option<String>,
+    pub vaccination_complete: Option<bool>,
     pub description: Option<String>,
     pub location: String,
     pub image_url: Option<String>,
@@ -22,11 +24,13 @@ pub struct CreateProductRequest {
 pub struct UpdateProductRequest {
     pub animal_type: Option<String>,
     pub name: Option<String>,
+    pub breed: Option<String>,
     pub price: Option<f64>,
     pub weight_kg: Option<f64>,
     pub age_years: Option<f64>,
     pub gender: Option<String>,
     pub vaccine_status: Option<String>,
+    pub vaccination_complete: Option<bool>,
     pub description: Option<String>,
     pub location: Option<String>,
     pub image_url: Option<String>,
@@ -50,11 +54,13 @@ fn row_to_product(row: &sqlx::postgres::PgRow) -> Result<Product, sqlx::Error> {
         seller_id: row.try_get("seller_id")?,
         animal_type: row.try_get("type")?,
         name: row.try_get("name")?,
+        breed: row.try_get("breed")?,
         price: row.try_get("price")?,
         weight_kg: row.try_get("weight_kg")?,
         age_years: row.try_get("age_years")?,
         gender: row.try_get("gender")?,
         vaccine_status: row.try_get("vaccine_status")?,
+        vaccination_complete: row.try_get("vaccination_complete")?,
         description: row.try_get("description")?,
         location: row.try_get("location")?,
         image_url: row.try_get("image_url")?,
@@ -74,21 +80,23 @@ impl ProductService {
         let row = sqlx::query(
             r#"
             INSERT INTO products (
-                seller_id, type, name, price, weight_kg, age_years,
-                gender, vaccine_status, description, location, image_url
+                seller_id, type, name, breed, price, weight_kg, age_years,
+                gender, vaccine_status, vaccination_complete, description, location, image_url
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             RETURNING *
             "#
         )
         .bind(req.seller_id)
         .bind(&req.animal_type)
         .bind(&req.name)
+        .bind(&req.breed)
         .bind(req.price)
         .bind(req.weight_kg)
         .bind(req.age_years)
         .bind(&req.gender)
         .bind(&req.vaccine_status)
+        .bind(req.vaccination_complete)
         .bind(&req.description)
         .bind(&req.location)
         .bind(&req.image_url)
@@ -122,8 +130,8 @@ impl ProductService {
         let row = sqlx::query(
             r#"
             SELECT
-                p.id, p.seller_id, p.type as animal_type, p.name, p.price,
-                p.weight_kg, p.age_years, p.gender, p.vaccine_status,
+                p.id, p.seller_id, p.type as animal_type, p.name, p.breed, p.price,
+                p.weight_kg, p.age_years, p.gender, p.vaccine_status, p.vaccination_complete,
                 p.description, p.location, p.image_url, p.available,
                 p.created_at, p.updated_at,
                 u.name as seller_name,
@@ -144,11 +152,13 @@ impl ProductService {
                     seller_id: r.try_get("seller_id")?,
                     animal_type: r.try_get("animal_type")?,
                     name: r.try_get("name")?,
+                    breed: r.try_get("breed")?,
                     price: r.try_get("price")?,
                     weight_kg: r.try_get("weight_kg")?,
                     age_years: r.try_get("age_years")?,
                     gender: r.try_get("gender")?,
                     vaccine_status: r.try_get("vaccine_status")?,
+                    vaccination_complete: r.try_get("vaccination_complete")?,
                     description: r.try_get("description")?,
                     location: r.try_get("location")?,
                     image_url: r.try_get("image_url")?,
@@ -182,6 +192,10 @@ impl ProductService {
             updates.push(format!("name = ${}", index));
             index += 1;
         }
+        if req.breed.is_some() {
+            updates.push(format!("breed = ${}", index));
+            index += 1;
+        }
         if req.price.is_some() {
             updates.push(format!("price = ${}", index));
             index += 1;
@@ -200,6 +214,10 @@ impl ProductService {
         }
         if req.vaccine_status.is_some() {
             updates.push(format!("vaccine_status = ${}", index));
+            index += 1;
+        }
+        if req.vaccination_complete.is_some() {
+            updates.push(format!("vaccination_complete = ${}", index));
             index += 1;
         }
         if req.description.is_some() {
@@ -234,6 +252,9 @@ impl ProductService {
         if let Some(v) = req.name {
             query_builder = query_builder.bind(v);
         }
+        if let Some(v) = req.breed {
+            query_builder = query_builder.bind(v);
+        }
         if let Some(v) = req.price {
             query_builder = query_builder.bind(v);
         }
@@ -247,6 +268,9 @@ impl ProductService {
             query_builder = query_builder.bind(v);
         }
         if let Some(v) = req.vaccine_status {
+            query_builder = query_builder.bind(v);
+        }
+        if let Some(v) = req.vaccination_complete {
             query_builder = query_builder.bind(v);
         }
         if let Some(v) = req.description {
@@ -322,8 +346,8 @@ impl ProductService {
         let mut query = String::from(
             r#"
             SELECT
-                p.id, p.seller_id, p.type as animal_type, p.name, p.price,
-                p.weight_kg, p.age_years, p.gender, p.vaccine_status,
+                p.id, p.seller_id, p.type as animal_type, p.name, p.breed, p.price,
+                p.weight_kg, p.age_years, p.gender, p.vaccine_status, p.vaccination_complete,
                 p.description, p.location, p.image_url, p.available,
                 p.created_at, p.updated_at,
                 u.name as seller_name
@@ -388,11 +412,13 @@ impl ProductService {
                 seller_id: row.try_get("seller_id")?,
                 animal_type: row.try_get("animal_type")?,
                 name: row.try_get("name")?,
+                breed: row.try_get("breed")?,
                 price: row.try_get("price")?,
                 weight_kg: row.try_get("weight_kg")?,
                 age_years: row.try_get("age_years")?,
                 gender: row.try_get("gender")?,
                 vaccine_status: row.try_get("vaccine_status")?,
+                vaccination_complete: row.try_get("vaccination_complete")?,
                 description: row.try_get("description")?,
                 location: row.try_get("location")?,
                 image_url: row.try_get("image_url")?,

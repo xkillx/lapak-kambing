@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ProductService, Product } from '../../core/services/product.service';
 import { AuthService } from '../../core/services/auth.service';
+import { SellerSidebarComponent } from '../../components/seller-sidebar/seller-sidebar.component';
 
 interface DashboardStats {
   totalListings: number;
@@ -16,68 +17,10 @@ interface DashboardStats {
 @Component({
   selector: 'app-seller-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SellerSidebarComponent],
   template: `
     <div class="flex min-h-screen bg-surface">
-      <!-- Sidebar -->
-      <aside class="w-60 fixed left-0 top-0 bg-[#f3f4f3] flex flex-col h-full py-6 gap-2 border-r border-outline-variant/10">
-        <div class="px-5 mb-8">
-          <h1 class="text-base font-semibold text-[#2D5A27] font-headline">Seller Dashboard</h1>
-          <p class="text-[11px] text-on-surface-variant opacity-70">Manage your livestock</p>
-        </div>
-
-        <nav class="flex-1">
-          <a
-            routerLink="/seller/listings"
-            class="bg-[#2D5A27] text-white rounded-md mx-2 px-4 py-2.5 flex items-center gap-3 transition-colors duration-200"
-            routerLinkActive="bg-[#2D5A27] text-white"
-          >
-            <span class="material-symbols-outlined">dashboard</span>
-            <span class="font-medium text-sm">Overview</span>
-          </a>
-          <a
-            routerLink="/seller/listings"
-            class="text-[#191c1c] opacity-70 px-4 py-2.5 mx-2 flex items-center gap-3 hover:bg-[#e7e8e7] rounded-md transition-colors duration-200"
-            routerLinkActive="bg-[#e7e8e7]"
-          >
-            <span class="material-symbols-outlined">list_alt</span>
-            <span class="font-medium text-sm">My Listings</span>
-          </a>
-          <a
-            routerLink="/seller/listings/create"
-            class="text-[#191c1c] opacity-70 px-4 py-2.5 mx-2 flex items-center gap-3 hover:bg-[#e7e8e7] rounded-md transition-colors duration-200"
-          >
-            <span class="material-symbols-outlined">add_circle</span>
-            <span class="font-medium text-sm">Add Product</span>
-          </a>
-          <a
-            routerLink="/marketplace"
-            class="text-[#191c1c] opacity-70 px-4 py-2.5 mx-2 flex items-center gap-3 hover:bg-[#e7e8e7] rounded-md transition-colors duration-200"
-          >
-            <span class="material-symbols-outlined">store</span>
-            <span class="font-medium text-sm">Marketplace</span>
-          </a>
-        </nav>
-
-        <div class="px-5 mt-auto pt-6 border-t border-outline-variant/10">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container text-xs font-bold">
-              {{ userInitials }}
-            </div>
-            <div>
-              <p class="text-sm font-bold">{{ userName }}</p>
-              <p class="text-[10px] opacity-60">Verified Seller</p>
-            </div>
-          </div>
-          <button
-            (click)="logout()"
-            class="text-error text-xs font-semibold flex items-center gap-2 hover:opacity-80"
-          >
-            <span class="material-symbols-outlined text-sm">logout</span>
-            Logout
-          </button>
-        </div>
-      </aside>
+      <app-seller-sidebar />
 
       <!-- Main Content -->
       <main class="ml-60 p-8 min-h-screen flex-1">
@@ -92,7 +35,7 @@ interface DashboardStats {
             </p>
           </div>
           <button
-            routerLink="/seller/listings/create"
+            (click)="goToCreateListing()"
             class="bg-primary text-on-primary px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition-all"
           >
             <span class="material-symbols-outlined">add</span>
@@ -194,7 +137,7 @@ interface DashboardStats {
             <div class="text-center py-12">
               <p class="text-on-surface-variant mb-4">No listings found</p>
               <button
-                routerLink="/seller/listings/create"
+                (click)="goToCreateListing()"
                 class="text-primary hover:underline font-semibold"
               >
                 Create your first listing
@@ -470,31 +413,11 @@ export class SellerDashboardComponent implements OnInit {
     location: 'Indonesia'
   };
 
-  userName = '';
-  userInitials = '';
   currentYear = new Date().getFullYear();
 
   ngOnInit(): void {
-    this.loadUserInfo();
     this.loadProducts();
     this.loadStats();
-  }
-
-  loadUserInfo(): void {
-    this.authService.getCurrentUser().subscribe({
-      next: (response) => {
-        if (response.data) {
-          this.userName = response.data.email;
-          this.userInitials = this.userName
-            .split('@')[0]
-            .split('.')
-            .map(n => n[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2);
-        }
-      }
-    });
   }
 
   loadProducts(): void {
@@ -598,8 +521,29 @@ export class SellerDashboardComponent implements OnInit {
     this.loadStats();
   }
 
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+  goToCreateListing(): void {
+    // Check if user is authenticated and has seller role
+    const token = this.authService.getToken();
+    if (!token) {
+      this.router.navigate(['/login'], {
+        queryParams: { returnUrl: '/seller/listings/create' }
+      });
+      return;
+    }
+
+    // Verify seller role
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (payload.role !== 'seller') {
+        this.router.navigate(['/dashboard']);
+        return;
+      }
+    } catch {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    // Navigate to create listing page
+    this.router.navigate(['/seller/listings/create']);
   }
 }
